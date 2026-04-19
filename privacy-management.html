@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>隐私管理 - 灵魂复刻陪伴AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'trust-blue': '#3b82f6',
+                        'safe-green': '#22c55e',
+                        'warn-yellow': '#eab308',
+                        'delete-red': '#ef4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1a1f3c 0%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        .security-card {
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        .data-category-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        .data-category-card:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+        .danger-zone {
+            background: linear-gradient(145deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .shield-pulse {
+            animation: shield-pulse 2s ease-in-out infinite;
+        }
+        @keyframes shield-pulse {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.5)); }
+            50% { filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.8)); }
+        }
+        .check-item {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 3px solid #22c55e;
+        }
+        .log-entry {
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .log-entry:hover {
+            background: rgba(255,255,255,0.05);
+            border-left-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- 顶部导航 -->
+    <nav class="bg-deep-space/90 backdrop-blur-md border-b border-trust-blue/30 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                </a>
+                <h1 class="text-lg font-bold text-trust-blue">隐私管理中心</h1>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="max-w-4xl mx-auto px-4 py-6">
+        <!-- 数据安全状态 -->
+        <div class="security-card rounded-2xl p-6 mb-6">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="text-5xl shield-pulse">🛡️</div>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-trust-blue mb-1">数据受保护中</h2>
+                    <p class="text-sm text-gray-400">你的数据已加密存储，安全可控</p>
+                    <p class="text-xs text-gray-500 mt-1">最后检查: 2026-04-19 10:30</p>
+                </div>
+                <button class="px-4 py-2 bg-trust-blue/20 hover:bg-trust-blue/30 text-trust-blue rounded-lg text-sm transition-colors">
+                    运行安全检查
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div class="check-item rounded-lg p-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-safe-green">✓</span>
+                        <span class="text-sm">数据加密存储</span>
+                    </div>
+                </div>
+                <div class="check-item rounded-lg p-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-safe-green">✓</span>
+                        <span class="text-sm">访问日志记录</span>
+                    </div>
+                </div>
+                <div class="check-item rounded-lg p-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-safe-green">✓</span>
+                        <span class="text-sm">敏感信息脱敏</span>
+                    </div>
+                </div>
+                <div class="check-item rounded-lg p-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-safe-green">✓</span>
+                        <span class="text-sm">定期安全审计</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据存储概览 -->
+        <div class="bg-white/5 rounded-2xl p-6 mb-6">
+            <h3 class="font-bold text-trust-blue mb-4">数据存储概览</h3>
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-gray-400">总数据量</span>
+                <span class="text-2xl font-bold">256 MB</span>
+            </div>
+            
+            <div class="space-y-3 mb-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-24 text-sm text-gray-400">聊天记录</span>
+                    <div class="flex-1 h-3 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-trust-blue rounded-full" style="width: 47%"></div>
+                    </div>
+                    <span class="w-16 text-sm text-right">120 MB</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-24 text-sm text-gray-400">个人资料</span>
+                    <div class="flex-1 h-3 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-safe-green rounded-full" style="width: 18%"></div>
+                    </div>
+                    <span class="w-16 text-sm text-right">45 MB</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-24 text-sm text-gray-400">记忆数据</span>
+                    <div class="flex-1 h-3 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-warn-yellow rounded-full" style="width: 23%"></div>
+                    </div>
+                    <span class="w-16 text-sm text-right">60 MB</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-24 text-sm text-gray-400">成长记录</span>
+                    <div class="flex-1 h-3 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-purple-500 rounded-full" style="width: 10%"></div>
+                    </div>
+                    <span class="w-16 text-sm text-right">25 MB</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-24 text-sm text-gray-400">其他</span>
+                    <div class="flex-1 h-3 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-gray-500 rounded-full" style="width: 2%"></div>
+                    </div>
+                    <span class="w-16 text-sm text-right">6 MB</span>
+                </div>
+            </div>
+            
+            <button class="w-full py-2 text-sm text-trust-blue hover:text-blue-400 transition-colors">
+                管理数据 →
+            </button>
+        </div>
+
+        <!-- 数据分类管理 -->
+        <div class="bg-white/5 rounded-2xl p-6 mb-6">
+            <h3 class="font-bold text-trust-blue mb-4">数据分类</h3>
+            <div class="space-y-3">
+                <div class="data-category-card rounded-xl p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">💬</span>
+                            <div>
+                                <p class="font-medium">聊天记录</p>
+                                <p class="text-xs text-gray-400">120 MB · 12,458 条消息</p>
+                                <p class="text-xs text-gray-500">存储时间: 2024-01 至 2026-04</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">查看</button>
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">导出</button>
+                            <button class="px-3 py-1.5 text-xs bg-delete-red/20 text-delete-red hover:bg-delete-red/30 rounded-lg transition-colors">删除</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="data-category-card rounded-xl p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">👤</span>
+                            <div>
+                                <p class="font-medium">个人资料</p>
+                                <p class="text-xs text-gray-400">45 MB · 8 个分类</p>
+                                <p class="text-xs text-gray-500">最后更新: 2026-04-18</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">查看</button>
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">导出</button>
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">编辑</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="data-category-card rounded-xl p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🧠</span>
+                            <div>
+                                <p class="font-medium">记忆数据</p>
+                                <p class="text-xs text-gray-400">60 MB · 已提取 3 次</p>
+                                <p class="text-xs text-gray-500">包含: 风格画像、情感模式、记忆图谱</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">查看</button>
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">导出</button>
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">重新提取</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="data-category-card rounded-xl p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">📈</span>
+                            <div>
+                                <p class="font-medium">成长记录</p>
+                                <p class="text-xs text-gray-400">25 MB · 15 份报告</p>
+                                <p class="text-xs text-gray-500">包含: 里程碑、情绪记录、成长分析</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">查看</button>
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">导出</button>
+                            <button class="px-3 py-1.5 text-xs bg-white/10 hover:bg-white/20 rounded-lg transition-colors">删除</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-4 mt-6">
+                <button class="flex-1 py-3 bg-trust-blue/20 hover:bg-trust-blue/30 text-trust-blue rounded-xl transition-colors text-sm">
+                    📥 导出全部数据
+                </button>
+                <button class="flex-1 py-3 bg-delete-red/20 text-delete-red hover:bg-delete-red/30 rounded-xl transition-colors text-sm">
+                    🗑️ 清空所有数据
+                </button>
+            </div>
+            <p class="text-xs text-gray-500 mt-2 text-center">⚠️ 清空数据操作不可撤销，请谨慎操作</p>
+        </div>
+
+        <!-- 审计日志 -->
+        <div class="bg-white/5 rounded-2xl p-6 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-trust-blue">审计日志</h3>
+                <div class="flex gap-2">
+                    <select class="bg-white/10 rounded-lg px-3 py-1.5 text-sm text-gray-300 border-none outline-none">
+                        <option>最近7天</option>
+                        <option>最近30天</option>
+                        <option>最近90天</option>
+                    </select>
+                    <select class="bg-white/10 rounded-lg px-3 py-1.5 text-sm text-gray-300 border-none outline-none">
+                        <option>全部</option>
+                        <option>查看</option>
+                        <option>导出</option>
+                        <option>删除</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="space-y-2">
+                <div class="log-entry rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-gray-500 w-20">04-19 10:30</span>
+                            <span class="text-sm">查看</span>
+                            <span class="text-xs text-gray-400">聊天记录</span>
+                        </div>
+                        <span class="text-xs text-safe-green">成功</span>
+                    </div>
+                </div>
+                <div class="log-entry rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-gray-500 w-20">04-19 09:15</span>
+                            <span class="text-sm">导出</span>
+                            <span class="text-xs text-gray-400">成长报告</span>
+                        </div>
+                        <span class="text-xs text-safe-green">成功</span>
+                    </div>
+                </div>
+                <div class="log-entry rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-gray-500 w-20">04-18 20:45</span>
+                            <span class="text-sm">修改</span>
+                            <span class="text-xs text-gray-400">个人资料</span>
+                        </div>
+                        <span class="text-xs text-safe-green">成功</span>
+                    </div>
+                </div>
+                <div class="log-entry rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-gray-500 w-20">04-18 15:20</span>
+                            <span class="text-sm">登录</span>
+                            <span class="text-xs text-gray-400">系统</span>
+                        </div>
+                        <span class="text-xs text-safe-green">成功</span>
+                    </div>
+                </div>
+                <div class="log-entry rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-gray-500 w-20">04-17 18:30</span>
+                            <span class="text-sm">删除</span>
+                            <span class="text-xs text-gray-400">聊天记录</span>
+                        </div>
+                        <span class="text-xs text-safe-green">成功</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between mt-4">
+                <button class="text-sm text-gray-400 hover:text-white transition-colors">加载更多</button>
+                <button class="text-sm text-trust-blue hover:text-blue-400 transition-colors">导出日志</button>
+            </div>
+        </div>
+
+        <!-- 账户安全 -->
+        <div class="bg-white/5 rounded-2xl p-6 mb-6">
+            <h3 class="font-bold text-trust-blue mb-4">账户安全</h3>
+            
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 bg-white/5 rounded-xl">
+                    <div>
+                        <p class="font-medium">登录密码</p>
+                        <p class="text-xs text-gray-400">状态: <span class="text-safe-green">✓ 已设置</span></p>
+                        <p class="text-xs text-gray-500">最后修改: 2026-03-15</p>
+                    </div>
+                    <button class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm transition-colors">
+                        修改密码
+                    </button>
+                </div>
+                
+                <div class="flex items-center justify-between p-4 bg-white/5 rounded-xl">
+                    <div>
+                        <p class="font-medium">双重验证</p>
+                        <p class="text-xs text-gray-400">状态: <span class="text-warn-yellow">⚠ 未启用</span></p>
+                        <p class="text-xs text-gray-500">建议开启以增强账户安全</p>
+                    </div>
+                    <button class="px-4 py-2 bg-trust-blue/20 text-trust-blue hover:bg-trust-blue/30 rounded-lg text-sm transition-colors">
+                        立即开启
+                    </button>
+                </div>
+                
+                <div class="flex items-center justify-between p-4 bg-white/5 rounded-xl">
+                    <div>
+                        <p class="font-medium">登录设备</p>
+                        <p class="text-xs text-gray-400">当前设备: iPhone 13 (本机)</p>
+                        <p class="text-xs text-gray-500">其他设备: MacBook Pro (北京)</p>
+                    </div>
+                    <button class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm transition-colors">
+                        管理设备
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据导出 -->
+        <div class="bg-white/5 rounded-2xl p-6 mb-6">
+            <h3 class="font-bold text-trust-blue mb-4">数据导出</h3>
+            <p class="text-sm text-gray-400 mb-4">你可以导出所有个人数据，包括:</p>
+            <ul class="text-sm text-gray-300 space-y-1 mb-4 ml-4">
+                <li>• 聊天记录</li>
+                <li>• 个人资料</li>
+                <li>• 记忆数据</li>
+                <li>• 成长记录</li>
+            </ul>
+            <button class="w-full py-3 bg-trust-blue/20 text-trust-blue hover:bg-trust-blue/30 rounded-xl transition-colors">
+                📥 请求数据导出
+            </button>
+            <p class="text-xs text-gray-500 mt-2 text-center">导出请求将在24小时内处理完成，完成后将通知你。</p>
+        </div>
+
+        <!-- 危险区域 -->
+        <div class="danger-zone rounded-2xl p-6">
+            <h3 class="font-bold text-delete-red mb-4">⚠️ 危险区域</h3>
+            
+            <div class="mb-4">
+                <p class="font-medium mb-2">删除账户</p>
+                <p class="text-sm text-gray-400 mb-4">删除账户将永久清除你的所有数据，包括:</p>
+                <ul class="text-sm text-gray-400 space-y-1 mb-4 ml-4">
+                    <li>• 所有聊天记录</li>
+                    <li>• 个人资料和记忆数据</li>
+                    <li>• 成长记录和里程碑</li>
+                    <li>• 账户信息和设置</li>
+                </ul>
+                <p class="text-sm text-delete-red mb-4">此操作不可撤销。</p>
+            </div>
+            
+            <button class="w-full py-3 bg-delete-red/20 text-delete-red hover:bg-delete-red/30 rounded-xl transition-colors border border-delete-red/50">
+                删除账户
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // 页面交互逻辑
+        document.querySelectorAll('.data-category-card button').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const action = this.textContent.trim();
+                if (action === '删除') {
+                    if (confirm('确定要删除此类数据吗？此操作不可撤销。')) {
+                        // 删除逻辑
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

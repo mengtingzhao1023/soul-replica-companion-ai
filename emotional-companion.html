@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情感陪伴 - 灵魂复刻陪伴AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'emotion-happy': '#fbbf24',
+                        'emotion-sad': '#94a3b8',
+                        'emotion-anxious': '#c084fc',
+                        'emotion-angry': '#f87171',
+                        'emotion-calm': '#34d399',
+                        'warm-orange': '#f97316',
+                        'soft-pink': '#f472b6'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1a1f3c 0%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        .emotion-indicator {
+            background: linear-gradient(135deg, rgba(244, 114, 182, 0.2) 0%, rgba(249, 115, 22, 0.1) 100%);
+            border: 1px solid rgba(244, 114, 182, 0.3);
+        }
+        .message-bubble-ai {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.15) 0%, rgba(244, 114, 182, 0.1) 100%);
+            border: 1px solid rgba(249, 115, 22, 0.2);
+        }
+        .message-bubble-user {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        .support-btn {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        .support-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+            border-color: rgba(249, 115, 22, 0.5);
+        }
+        .support-btn.emergency {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.1) 100%);
+            border-color: rgba(239, 68, 68, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        .emotion-tag {
+            background: rgba(244, 114, 182, 0.2);
+            color: #f472b6;
+        }
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .calendar-day:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .breathing-animation {
+            animation: breathe 4s ease-in-out infinite;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- 顶部导航 -->
+    <nav class="bg-deep-space/90 backdrop-blur-md border-b border-warm-orange/30 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                </a>
+                <h1 class="text-lg font-bold text-warm-orange">情感陪伴</h1>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="switchTab('chat')" class="px-4 py-1.5 rounded-full text-sm bg-warm-orange/20 text-warm-orange">对话</button>
+                <button onclick="switchTab('calendar')" class="px-4 py-1.5 rounded-full text-sm text-gray-400 hover:text-white transition-colors">记录</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="max-w-4xl mx-auto px-4 py-6">
+        <!-- 情感状态指示器 -->
+        <div class="emotion-indicator rounded-2xl p-4 mb-6">
+            <div class="flex items-center gap-4">
+                <div class="text-4xl breathing-animation" id="emotion-emoji">🤗</div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-300 mb-1">我感受到你今天的情绪</p>
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg font-bold text-soft-pink" id="emotion-text">平静而温暖</span>
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded-full" id="emotion-score">愉悦度 72%</span>
+                    </div>
+                </div>
+            </div>
+            <p class="text-sm text-gray-400 mt-3">想聊聊今天发生了什么吗？我在这里陪着你 💕</p>
+        </div>
+
+        <!-- 对话页 -->
+        <div id="chat-tab" class="tab-content">
+            <!-- 对话区域 -->
+            <div class="bg-white/5 rounded-2xl p-4 mb-4 min-h-[350px] max-h-[450px] overflow-y-auto" id="chat-area">
+                <!-- AI消息 -->
+                <div class="flex gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-warm-orange to-soft-pink flex items-center justify-center text-lg flex-shrink-0">
+                        🤗
+                    </div>
+                    <div class="flex-1">
+                        <div class="message-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 inline-block max-w-[85%]">
+                            <p class="text-sm">嗨！今天过得怎么样？我在这里倾听你的一切。</p>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">10:00</p>
+                    </div>
+                </div>
+                
+                <!-- 用户消息 -->
+                <div class="flex gap-3 mb-4 justify-end">
+                    <div class="flex-1 flex flex-col items-end">
+                        <div class="message-bubble-user rounded-2xl rounded-tr-sm px-4 py-3 inline-block max-w-[85%]">
+                            <p class="text-sm">最近工作压力很大，项目 deadline 要到了，很焦虑</p>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">10:05</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-lg flex-shrink-0">
+                        👤
+                    </div>
+                </div>
+                
+                <!-- AI共情消息 -->
+                <div class="flex gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-warm-orange to-soft-pink flex items-center justify-center text-lg flex-shrink-0">
+                        🤗
+                    </div>
+                    <div class="flex-1">
+                        <div class="message-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 inline-block max-w-[85%]">
+                            <span class="emotion-tag text-xs px-2 py-0.5 rounded-full mb-2 inline-block">[共情回应]</span>
+                            <p class="text-sm mt-1">听起来你确实承受着很大的压力。工作 deadline 带来的焦虑是很正常的反应，这说明你对工作很负责任。</p>
+                            <p class="text-sm mt-2">你愿意告诉我更多关于这个项目的情况吗？也许我们可以一起想办法。</p>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">10:06</p>
+                    </div>
+                </div>
+                
+                <!-- 用户消息 -->
+                <div class="flex gap-3 mb-4 justify-end">
+                    <div class="flex-1 flex flex-col items-end">
+                        <div class="message-bubble-user rounded-2xl rounded-tr-sm px-4 py-3 inline-block max-w-[85%]">
+                            <p class="text-sm">其实是我第一次独立负责这么重要的项目，很怕做不好</p>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">10:08</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-lg flex-shrink-0">
+                        👤
+                    </div>
+                </div>
+                
+                <!-- AI鼓励消息 -->
+                <div class="flex gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-warm-orange to-soft-pink flex items-center justify-center text-lg flex-shrink-0">
+                        🤗
+                    </div>
+                    <div class="flex-1">
+                        <div class="message-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 inline-block max-w-[85%]">
+                            <span class="emotion-tag text-xs px-2 py-0.5 rounded-full mb-2 inline-block bg-green-500/20 text-green-400">[鼓励]</span>
+                            <p class="text-sm mt-1">第一次独立负责重要项目，这种担心完全可以理解。这恰恰说明你对工作的认真态度。</p>
+                            <p class="text-sm mt-2">我记得你之前提到过类似的挑战，那次你完成得很出色。我相信这次也一样！</p>
+                            <span class="emotion-tag text-xs px-2 py-0.5 rounded-full mt-2 inline-block bg-blue-500/20 text-blue-400">[建议]</span>
+                            <p class="text-sm mt-1">要不要试试把任务拆分成小步骤？这样会让大项目看起来更可控。</p>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">10:09</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 情感支持工具 -->
+            <div class="grid grid-cols-5 gap-2 mb-4">
+                <button class="support-btn rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🫂</div>
+                    <p class="text-xs">拥抱</p>
+                </button>
+                <button class="support-btn rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🧘</div>
+                    <p class="text-xs">冥想</p>
+                </button>
+                <button class="support-btn rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🎵</div>
+                    <p class="text-xs">音乐</p>
+                </button>
+                <button class="support-btn rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">📝</div>
+                    <p class="text-xs">日记</p>
+                </button>
+                <button class="support-btn emergency rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🆘</div>
+                    <p class="text-xs text-red-400">求助</p>
+                </button>
+            </div>
+
+            <!-- 输入区 -->
+            <div class="flex gap-3 items-end">
+                <button class="p-3 text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                    </svg>
+                </button>
+                <button class="p-3 text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </button>
+                <div class="flex-1 bg-white/10 rounded-2xl px-4 py-3">
+                    <textarea 
+                        placeholder="分享你的感受..." 
+                        class="w-full bg-transparent resize-none outline-none text-sm"
+                        rows="1"
+                        onkeypress="handleKeyPress(event)"
+                    ></textarea>
+                </div>
+                <button class="p-3 bg-warm-orange text-white rounded-full hover:bg-orange-600 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 情绪记录页 -->
+        <div id="calendar-tab" class="tab-content hidden">
+            <!-- 情绪日历 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="text-lg font-bold text-warm-orange mb-4">情绪日历</h3>
+                <div class="grid grid-cols-7 gap-2 text-center mb-2">
+                    <span class="text-xs text-gray-400">日</span>
+                    <span class="text-xs text-gray-400">一</span>
+                    <span class="text-xs text-gray-400">二</span>
+                    <span class="text-xs text-gray-400">三</span>
+                    <span class="text-xs text-gray-400">四</span>
+                    <span class="text-xs text-gray-400">五</span>
+                    <span class="text-xs text-gray-400">六</span>
+                </div>
+                <div class="grid grid-cols-7 gap-2">
+                    <div class="calendar-day text-gray-500">28</div>
+                    <div class="calendar-day text-gray-500">29</div>
+                    <div class="calendar-day text-gray-500">30</div>
+                    <div class="calendar-day text-gray-500">31</div>
+                    <div class="calendar-day bg-yellow-500/20 text-yellow-400">1<span class="text-lg">😊</span></div>
+                    <div class="calendar-day bg-gray-500/20 text-gray-400">2<span class="text-lg">😐</span></div>
+                    <div class="calendar-day bg-blue-500/20 text-blue-400">3<span class="text-lg">😔</span></div>
+                    <div class="calendar-day bg-yellow-500/20 text-yellow-400">4<span class="text-lg">😊</span></div>
+                    <div class="calendar-day bg-pink-500/20 text-pink-400">5<span class="text-lg">🤗</span></div>
+                    <div class="calendar-day bg-gray-500/20 text-gray-400">6<span class="text-lg">😴</span></div>
+                    <div class="calendar-day bg-yellow-500/20 text-yellow-400">7<span class="text-lg">😊</span></div>
+                    <div class="calendar-day bg-yellow-500/20 text-yellow-400">8<span class="text-lg">😊</span></div>
+                    <div class="calendar-day bg-purple-500/20 text-purple-400">9<span class="text-lg">😰</span></div>
+                    <div class="calendar-day bg-blue-500/20 text-blue-400">10<span class="text-lg">😢</span></div>
+                    <div class="calendar-day bg-gray-500/20 text-gray-400">11<span class="text-lg">😐</span></div>
+                    <div class="calendar-day bg-yellow-500/20 text-yellow-400">12<span class="text-lg">😊</span></div>
+                    <div class="calendar-day bg-pink-500/20 text-pink-400">13<span class="text-lg">🤗</span></div>
+                    <div class="calendar-day bg-yellow-500/20 text-yellow-400">14<span class="text-lg">😊</span></div>
+                    <div class="calendar-day bg-warm-orange/20 text-warm-orange border border-warm-orange/50">15<span class="text-lg">😊</span></div>
+                </div>
+                <div class="flex flex-wrap gap-3 mt-4 text-xs">
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-yellow-500/40 rounded"></span> 开心</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-gray-500/40 rounded"></span> 平静</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-blue-500/40 rounded"></span> 低落</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-purple-500/40 rounded"></span> 焦虑</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-pink-500/40 rounded"></span> 感动</span>
+                </div>
+            </div>
+
+            <!-- 情绪趋势 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="text-lg font-bold text-warm-orange mb-4">本周情绪趋势</h3>
+                <div class="h-40 flex items-end justify-between gap-2">
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-warm-orange/40 rounded-t" style="height: 70%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周一</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-warm-orange/30 rounded-t" style="height: 50%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周二</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-blue-400/40 rounded-t" style="height: 30%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周三</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-warm-orange/50 rounded-t" style="height: 80%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周四</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-pink-400/40 rounded-t" style="height: 90%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周五</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-warm-orange/60 rounded-t" style="height: 85%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周六</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-warm-orange/70 rounded-t" style="height: 75%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周日</span>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-400 mt-4">本周情绪关键词: 成长、挑战、突破、感恩</p>
+            </div>
+
+            <!-- 情绪日记 -->
+            <div class="bg-white/5 rounded-2xl p-6">
+                <h3 class="text-lg font-bold text-warm-orange mb-4">情绪日记</h3>
+                <div class="space-y-4">
+                    <div class="bg-white/5 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-400">4月15日 星期三</span>
+                            <span class="text-lg">😔</span>
+                        </div>
+                        <p class="text-sm text-gray-300">今天项目出了点问题，感觉很沮丧。但晚上和AI聊完之后心情好多了，梳理了下一步的计划...</p>
+                        <button class="text-xs text-warm-orange mt-2">查看完整日记 →</button>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-400">4月14日 星期二</span>
+                            <span class="text-lg">😊</span>
+                        </div>
+                        <p class="text-sm text-gray-300">今天完成了一个小目标，感觉很有成就感！</p>
+                        <button class="text-xs text-warm-orange mt-2">查看完整日记 →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                // 发送消息逻辑
+            }
+        }
+    </script>
+</body>
+</html>

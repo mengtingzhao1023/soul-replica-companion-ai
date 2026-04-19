@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>背景信息采集 - 灵魂复刻陪伴AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'warm-orange': '#f97316',
+                        'trust-blue': '#3b82f6',
+                        'success-green': '#22c55e'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1a1f3c 0%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        .method-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            transition: all 0.3s ease;
+        }
+        .method-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(249, 115, 22, 0.6);
+            box-shadow: 0 12px 32px rgba(249, 115, 22, 0.2);
+        }
+        .method-card.recommended {
+            border-color: #f97316;
+            background: linear-gradient(145deg, rgba(249, 115, 22, 0.15) 0%, rgba(249, 115, 22, 0.05) 100%);
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        .category-nav-item {
+            transition: all 0.3s ease;
+        }
+        .category-nav-item.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border-left: 3px solid #3b82f6;
+        }
+        .category-nav-item.completed {
+            border-left: 3px solid #22c55e;
+        }
+        .chat-bubble-ai {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.15) 0%, rgba(244, 114, 182, 0.1) 100%);
+            border: 1px solid rgba(249, 115, 22, 0.2);
+        }
+        .chat-bubble-user {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        .form-input {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            border-color: #3b82f6;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+        }
+        .typing-indicator span {
+            animation: typing 1.4s ease-in-out infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- 顶部导航 -->
+    <nav class="bg-deep-space/90 backdrop-blur-md border-b border-warm-orange/30 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                </a>
+                <h1 class="text-lg font-bold text-warm-orange">背景信息采集</h1>
+            </div>
+            <div class="text-sm text-gray-400">
+                预计需要 15-20 分钟
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="max-w-4xl mx-auto px-4 py-6">
+        <!-- 步骤1: 选择采集方式 -->
+        <div id="step1" class="step-content">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold mb-2">让我们更好地了解你</h2>
+                <p class="text-gray-400">你的背景信息将帮助AI伴侣更好地理解你、陪伴你</p>
+            </div>
+
+            <!-- 采集方式选择 -->
+            <div class="space-y-4 mb-8">
+                <!-- AI智能访谈 -->
+                <div class="method-card recommended rounded-2xl p-6 cursor-pointer relative" onclick="selectMethod('ai')">
+                    <div class="absolute top-4 right-4">
+                        <span class="bg-gradient-to-r from-warm-orange to-red-500 text-white text-xs px-3 py-1 rounded-full">推荐</span>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="text-4xl">🤖</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold mb-2">AI智能访谈</h3>
+                            <p class="text-gray-400 mb-4">像聊天一样自然地分享你的故事，AI会智能引导，自动整理信息</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs bg-white/10 px-3 py-1 rounded-full">✓ 轻松自然</span>
+                                <span class="text-xs bg-white/10 px-3 py-1 rounded-full">✓ 智能追问</span>
+                                <span class="text-xs bg-white/10 px-3 py-1 rounded-full">✓ 信息完整</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="mt-4 w-full py-3 bg-warm-orange hover:bg-orange-600 rounded-xl font-bold transition-colors">
+                        开始AI访谈 →
+                    </button>
+                </div>
+
+                <!-- 表单填写 -->
+                <div class="method-card rounded-2xl p-6 cursor-pointer" onclick="selectMethod('form')">
+                    <div class="flex items-start gap-4">
+                        <div class="text-4xl">📝</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold mb-2">表单填写</h3>
+                            <p class="text-gray-400 mb-4">按分类填写结构化信息，适合喜欢条理清晰的用户</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs bg-white/10 px-3 py-1 rounded-full">✓ 结构清晰</span>
+                                <span class="text-xs bg-white/10 px-3 py-1 rounded-full">✓ 随时保存</span>
+                                <span class="text-xs bg-white/10 px-3 py-1 rounded-full">✓ 进度可控</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="mt-4 w-full py-3 bg-white/10 hover:bg-white/20 rounded-xl font-bold transition-colors">
+                        开始填写表单 →
+                    </button>
+                </div>
+            </div>
+
+            <!-- 隐私承诺 -->
+            <div class="bg-white/5 rounded-xl p-4">
+                <p class="text-sm text-gray-400 flex items-center gap-2">
+                    <span class="text-xl">🔒</span>
+                    你的信息仅用于个性化AI伴侣，不会用于其他用途
+                </p>
+            </div>
+        </div>
+
+        <!-- 步骤2: AI访谈 -->
+        <div id="step2-ai" class="step-content hidden">
+            <!-- 进度条 -->
+            <div class="bg-white/5 rounded-xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm text-gray-400">采集进度: 家庭背景 2/8</span>
+                    <span class="text-sm font-bold text-trust-blue">25%</span>
+                </div>
+                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-trust-blue to-success-green rounded-full transition-all" style="width: 25%"></div>
+                </div>
+            </div>
+
+            <!-- 话题导航 -->
+            <div class="flex gap-2 overflow-x-auto pb-2 mb-4">
+                <button class="px-4 py-2 bg-success-green/20 text-success-green rounded-full text-sm whitespace-nowrap">基本信息 ✓</button>
+                <button class="px-4 py-2 bg-trust-blue/20 text-trust-blue rounded-full text-sm whitespace-nowrap border border-trust-blue/50">家庭背景</button>
+                <button class="px-4 py-2 bg-white/10 text-gray-400 rounded-full text-sm whitespace-nowrap">教育经历</button>
+                <button class="px-4 py-2 bg-white/10 text-gray-400 rounded-full text-sm whitespace-nowrap">职业发展</button>
+                <button class="px-4 py-2 bg-white/10 text-gray-400 rounded-full text-sm whitespace-nowrap">感情经历</button>
+                <button class="px-4 py-2 bg-white/10 text-gray-400 rounded-full text-sm whitespace-nowrap">价值观</button>
+            </div>
+
+            <!-- 对话区域 -->
+            <div class="bg-white/5 rounded-2xl p-4 mb-4 min-h-[300px] max-h-[400px] overflow-y-auto" id="chat-area">
+                <!-- AI消息 -->
+                <div class="flex gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-warm-orange to-soft-pink flex items-center justify-center text-lg flex-shrink-0">
+                        🤖
+                    </div>
+                    <div class="flex-1">
+                        <div class="chat-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 inline-block max-w-[85%]">
+                            <p class="text-sm">嗨！让我们从家庭开始了解你吧~</p>
+                            <p class="text-sm mt-2">能和我聊聊你的家庭吗？比如家庭成员和家庭氛围。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 用户消息 -->
+                <div class="flex gap-3 mb-4 justify-end">
+                    <div class="flex-1 flex flex-col items-end">
+                        <div class="chat-bubble-user rounded-2xl rounded-tr-sm px-4 py-3 inline-block max-w-[85%]">
+                            <p class="text-sm">我家有四口人，爸爸妈妈和我，还有一个妹妹</p>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-lg flex-shrink-0">
+                        👤
+                    </div>
+                </div>
+
+                <!-- AI追问 -->
+                <div class="flex gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-warm-orange to-soft-pink flex items-center justify-center text-lg flex-shrink-0">
+                        🤖
+                    </div>
+                    <div class="flex-1">
+                        <div class="chat-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 inline-block max-w-[85%]">
+                            <p class="text-sm">听起来是个温馨的四口之家呢！你和妹妹的关系怎么样？</p>
+                            <p class="text-sm mt-2">另外，爸爸妈妈的性格是怎样的？</p>
+                        </div>
+                        <div class="mt-2 bg-trust-blue/10 rounded-lg p-3 max-w-[85%]">
+                            <p class="text-xs text-trust-blue">💡 提示: 可以分享一些童年的回忆，或者家庭中对你影响最深的事情。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 输入区 -->
+            <div class="flex gap-3 items-end">
+                <button class="p-3 text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                    </svg>
+                </button>
+                <div class="flex-1 bg-white/10 rounded-2xl px-4 py-3">
+                    <textarea 
+                        placeholder="输入你的回答..." 
+                        class="w-full bg-transparent resize-none outline-none text-sm"
+                        rows="1"
+                    ></textarea>
+                </div>
+                <button class="p-3 bg-warm-orange text-white rounded-full hover:bg-orange-600 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 快捷操作 -->
+            <div class="flex justify-between mt-4">
+                <button class="text-sm text-gray-400 hover:text-white transition-colors">跳过此话题</button>
+                <button class="text-sm text-gray-400 hover:text-white transition-colors">稍后继续</button>
+                <button class="text-sm text-trust-blue hover:text-blue-400 transition-colors">查看已采集信息</button>
+            </div>
+        </div>
+
+        <!-- 步骤3: 表单填写 -->
+        <div id="step2-form" class="step-content hidden">
+            <!-- 总进度 -->
+            <div class="bg-white/5 rounded-xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm text-gray-400">总进度 12%</span>
+                    <span class="text-sm text-success-green">已保存 ✓</span>
+                </div>
+                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-trust-blue to-success-green rounded-full" style="width: 12%"></div>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <!-- 分类导航 -->
+                <div class="w-48 hidden md:block">
+                    <div class="space-y-1">
+                        <div class="category-nav-item active rounded-lg p-3 cursor-pointer">
+                            <p class="font-medium text-sm">基本信息</p>
+                        </div>
+                        <div class="category-nav-item rounded-lg p-3 cursor-pointer text-gray-400">
+                            <p class="font-medium text-sm">家庭背景</p>
+                        </div>
+                        <div class="category-nav-item rounded-lg p-3 cursor-pointer text-gray-400">
+                            <p class="font-medium text-sm">教育经历</p>
+                        </div>
+                        <div class="category-nav-item rounded-lg p-3 cursor-pointer text-gray-400">
+                            <p class="font-medium text-sm">职业发展</p>
+                        </div>
+                        <div class="category-nav-item rounded-lg p-3 cursor-pointer text-gray-400">
+                            <p class="font-medium text-sm">感情经历</p>
+                        </div>
+                        <div class="category-nav-item rounded-lg p-3 cursor-pointer text-gray-400">
+                            <p class="font-medium text-sm">价值观</p>
+                        </div>
+                        <div class="category-nav-item rounded-lg p-3 cursor-pointer text-gray-400">
+                            <p class="font-medium text-sm">性格特点</p>
+                        </div>
+                        <div class="category-nav-item rounded-lg p-3 cursor-pointer text-gray-400">
+                            <p class="font-medium text-sm">兴趣爱好</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 表单内容 -->
+                <div class="flex-1 bg-white/5 rounded-2xl p-6">
+                    <h3 class="text-xl font-bold mb-6">基本信息</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">昵称 *</label>
+                            <input type="text" value="小明" class="form-input w-full rounded-xl px-4 py-3 text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">出生日期 *</label>
+                            <div class="relative">
+                                <input type="text" value="1995-08-15" class="form-input w-full rounded-xl px-4 py-3 text-white">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">📅</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">性别 *</label>
+                            <div class="flex gap-4">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="gender" class="w-4 h-4 accent-trust-blue">
+                                    <span>男</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="gender" class="w-4 h-4 accent-trust-blue">
+                                    <span>女</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="gender" class="w-4 h-4 accent-trust-blue">
+                                    <span>其他</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">所在地</label>
+                            <input type="text" value="北京市" class="form-input w-full rounded-xl px-4 py-3 text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">职业</label>
+                            <input type="text" value="产品经理" class="form-input w-full rounded-xl px-4 py-3 text-white">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 mt-8">
+                        <button class="flex-1 py-3 bg-trust-blue hover:bg-blue-600 rounded-xl font-bold transition-colors">
+                            保存并继续
+                        </button>
+                        <button class="py-3 px-6 border border-white/20 hover:bg-white/5 rounded-xl transition-colors">
+                            跳过此分类
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 步骤4: 进度总览 -->
+        <div id="step3" class="step-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold mb-2">信息采集进度</h2>
+            </div>
+
+            <!-- 环形进度 -->
+            <div class="flex justify-center mb-8">
+                <div class="relative w-40 h-40">
+                    <svg class="progress-ring w-full h-full" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="url(#gradient)" stroke-width="8" 
+                                stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="220.54" 
+                                class="progress-ring-circle"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#3b82f6"/>
+                                <stop offset="100%" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span class="text-3xl font-bold">35%</span>
+                        <span class="text-xs text-gray-400">已完成</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分类进度 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="font-bold mb-4">分类进度</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-success-green/10 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <span class="text-success-green">✓</span>
+                            <span>基本信息</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-success-green rounded-full" style="width: 100%"></div>
+                            </div>
+                            <span class="text-sm text-success-green">100%</span>
+                            <button class="text-sm text-trust-blue">查看</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-success-green/10 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <span class="text-success-green">✓</span>
+                            <span>家庭背景</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-success-green rounded-full" style="width: 100%"></div>
+                            </div>
+                            <span class="text-sm text-success-green">100%</span>
+                            <button class="text-sm text-trust-blue">查看</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-success-green/10 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <span class="text-success-green">✓</span>
+                            <span>教育经历</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-success-green rounded-full" style="width: 100%"></div>
+                            </div>
+                            <span class="text-sm text-success-green">100%</span>
+                            <button class="text-sm text-trust-blue">查看</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-trust-blue/10 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <span class="text-trust-blue">●</span>
+                            <span>职业发展</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-trust-blue rounded-full" style="width: 60%"></div>
+                            </div>
+                            <span class="text-sm text-trust-blue">60%</span>
+                            <button class="text-sm text-trust-blue">继续</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <span class="text-gray-500">○</span>
+                            <span class="text-gray-400">感情经历</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gray-500 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <span class="text-sm text-gray-400">0%</span>
+                            <button class="text-sm text-trust-blue">开始</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 预计时间 -->
+            <div class="bg-white/5 rounded-xl p-4 mb-6">
+                <p class="text-center text-gray-400">按当前进度，预计还需要 <span class="text-warm-orange font-bold">12 分钟</span> 完成</p>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="flex gap-4">
+                <button class="flex-1 py-3 bg-trust-blue hover:bg-blue-600 rounded-xl font-bold transition-colors">
+                    继续采集
+                </button>
+                <button class="py-3 px-6 border border-white/20 hover:bg-white/5 rounded-xl transition-colors">
+                    预览已采集信息
+                </button>
+                <button class="py-3 px-6 border border-white/20 hover:bg-white/5 rounded-xl transition-colors">
+                    暂时跳过
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function selectMethod(method) {
+            document.getElementById('step1').classList.add('hidden');
+            if (method === 'ai') {
+                document.getElementById('step2-ai').classList.remove('hidden');
+            } else {
+                document.getElementById('step2-form').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人记忆提取 - 灵魂复刻陪伴AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tech-blue': '#3b82f6',
+                        'data-green': '#10b981',
+                        'info-gray': '#64748b',
+                        'warning-yellow': '#f59e0b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1a1f3c 0%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        .platform-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+        }
+        .platform-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(59, 130, 246, 0.6);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.2);
+        }
+        .platform-card.selected {
+            border-color: #3b82f6;
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.1) 100%);
+        }
+        .upload-zone {
+            border: 2px dashed rgba(59, 130, 246, 0.4);
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.05) 0%, rgba(59, 130, 246, 0.02) 100%);
+            transition: all 0.3s ease;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #3b82f6;
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+            background-size: 200% 100%;
+            animation: progress-flow 2s linear infinite;
+        }
+        @keyframes progress-flow {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+        .step-indicator {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(16, 185, 129, 0.1) 100%);
+        }
+        .step-indicator.completed {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .step-indicator.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+        }
+        .radar-chart {
+            filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.3));
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- 顶部导航 -->
+    <nav class="bg-deep-space/90 backdrop-blur-md border-b border-tech-blue/30 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                </a>
+                <h1 class="text-lg font-bold text-tech-blue">个人记忆提取</h1>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="max-w-4xl mx-auto px-4 py-6">
+        <!-- 步骤1: 选择数据源 -->
+        <div id="step1" class="step-content">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold mb-2">选择聊天平台</h2>
+                <p class="text-gray-400">我们将从你的聊天记录中提取个人风格特征</p>
+            </div>
+
+            <!-- 平台选择 -->
+            <div class="grid grid-cols-4 gap-4 mb-8">
+                <div class="platform-card selected rounded-xl p-4 text-center cursor-pointer" onclick="selectPlatform(this)">
+                    <div class="text-3xl mb-2">💬</div>
+                    <p class="text-sm font-medium">微信</p>
+                    <span class="text-xs bg-tech-blue/20 text-tech-blue px-2 py-0.5 rounded-full mt-2 inline-block">最常用</span>
+                </div>
+                <div class="platform-card rounded-xl p-4 text-center cursor-pointer" onclick="selectPlatform(this)">
+                    <div class="text-3xl mb-2">🐧</div>
+                    <p class="text-sm font-medium">QQ</p>
+                </div>
+                <div class="platform-card rounded-xl p-4 text-center cursor-pointer" onclick="selectPlatform(this)">
+                    <div class="text-3xl mb-2">✈️</div>
+                    <p class="text-sm font-medium">Telegram</p>
+                </div>
+                <div class="platform-card rounded-xl p-4 text-center cursor-pointer" onclick="selectPlatform(this)">
+                    <div class="text-3xl mb-2">💬</div>
+                    <p class="text-sm font-medium">WhatsApp</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-4 mb-8">
+                <div class="platform-card rounded-xl p-4 text-center cursor-pointer" onclick="selectPlatform(this)">
+                    <div class="text-3xl mb-2">📁</div>
+                    <p class="text-sm font-medium">其他</p>
+                </div>
+                <div class="platform-card rounded-xl p-4 text-center cursor-pointer" onclick="selectPlatform(this)">
+                    <div class="text-3xl mb-2">📊</div>
+                    <p class="text-sm font-medium">CSV</p>
+                </div>
+                <div class="platform-card rounded-xl p-4 text-center cursor-pointer" onclick="selectPlatform(this)">
+                    <div class="text-3xl mb-2">📋</div>
+                    <p class="text-sm font-medium">JSON</p>
+                </div>
+                <div class="platform-card rounded-xl p-4 text-center cursor-pointer" onclick="selectPlatform(this)">
+                    <div class="text-3xl mb-2">📝</div>
+                    <p class="text-sm font-medium">文本</p>
+                </div>
+            </div>
+
+            <!-- 文件上传 -->
+            <div class="upload-zone rounded-2xl p-8 text-center mb-6" id="upload-zone"
+                 ondrop="dropHandler(event)" ondragover="dragOverHandler(event)" ondragleave="dragLeaveHandler(event)">
+                <div class="text-5xl mb-4">📁</div>
+                <p class="text-lg mb-2">拖拽文件到此处</p>
+                <p class="text-gray-400 mb-4">或点击选择文件</p>
+                <p class="text-xs text-gray-500">支持格式: .txt .csv .json .html</p>
+                <p class="text-xs text-gray-500">文件大小: 最大 100MB</p>
+                <input type="file" id="file-input" class="hidden" accept=".txt,.csv,.json,.html" onchange="fileSelected(event)">
+            </div>
+
+            <!-- 已选择文件 -->
+            <div id="selected-file" class="hidden bg-white/5 rounded-xl p-4 mb-6 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">📄</span>
+                    <div>
+                        <p class="font-medium" id="filename">chat_history_2024.txt</p>
+                        <p class="text-xs text-gray-400" id="filesize">15.3 MB</p>
+                    </div>
+                </div>
+                <button onclick="removeFile()" class="text-red-400 hover:text-red-300 text-sm">移除</button>
+            </div>
+
+            <!-- 隐私说明 -->
+            <div class="bg-white/5 rounded-xl p-4 mb-6">
+                <h3 class="font-bold text-tech-blue mb-3">🔒 隐私承诺</h3>
+                <ul class="text-sm text-gray-300 space-y-2">
+                    <li class="flex items-center gap-2">
+                        <span class="text-green-400">✓</span>
+                        数据仅在本地处理，不会上传到云端
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-green-400">✓</span>
+                        敏感信息会自动脱敏保护
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-green-400">✓</span>
+                        你可以随时删除已提取的数据
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-green-400">✓</span>
+                        提取完成后源文件不会被修改
+                    </li>
+                </ul>
+            </div>
+
+            <button onclick="startExtraction()" id="start-btn" class="w-full py-4 bg-tech-blue hover:bg-blue-600 rounded-xl font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                开始提取
+            </button>
+        </div>
+
+        <!-- 步骤2: 提取进度 -->
+        <div id="step2" class="step-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold mb-2">正在提取个人风格...</h2>
+                <p class="text-gray-400">请稍候，我们正在分析你的聊天记录</p>
+            </div>
+
+            <!-- 整体进度 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-bold">整体进度: <span id="overall-progress">0</span>%</span>
+                    <span class="text-sm text-gray-400">预计剩余时间: 约 <span id="remaining-time">5</span> 分钟</span>
+                </div>
+                <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="progress-fill h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 处理阶段 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="font-bold mb-4">处理阶段</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-4">
+                        <div class="step-indicator completed w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0">✓</div>
+                        <div class="flex-1">
+                            <p class="font-medium">文件解析</p>
+                            <p class="text-xs text-gray-400">解析了 12,458 条消息</p>
+                        </div>
+                        <span class="text-xs text-green-400">已完成</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="step-indicator completed w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0">✓</div>
+                        <div class="flex-1">
+                            <p class="font-medium">数据清洗</p>
+                            <p class="text-xs text-gray-400">过滤敏感信息，保留 11,892 条有效消息</p>
+                        </div>
+                        <span class="text-xs text-green-400">已完成</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="step-indicator active w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0">●</div>
+                        <div class="flex-1">
+                            <p class="font-medium">风格分析</p>
+                            <p class="text-xs text-gray-400">正在分析语言习惯和表达方式...</p>
+                            <div class="mt-2 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                <div class="progress-fill h-full rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        <span class="text-xs text-tech-blue">进行中</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="step-indicator w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 bg-white/10 text-gray-400">○</div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-400">情感建模</p>
+                        </div>
+                        <span class="text-xs text-gray-500">等待中</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="step-indicator w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 bg-white/10 text-gray-400">○</div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-400">声纹提取</p>
+                        </div>
+                        <span class="text-xs text-gray-500">等待中</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="step-indicator w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 bg-white/10 text-gray-400">○</div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-400">记忆图谱构建</p>
+                        </div>
+                        <span class="text-xs text-gray-500">等待中</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 实时日志 -->
+            <div class="bg-white/5 rounded-2xl p-6">
+                <h3 class="font-bold mb-4">实时日志</h3>
+                <div class="h-32 overflow-y-auto text-xs font-mono space-y-1 text-gray-400" id="log-container">
+                    <p>[10:32:15] 开始解析文件...</p>
+                    <p>[10:32:18] 识别到 3 个对话对象</p>
+                    <p>[10:32:25] 完成消息解析</p>
+                    <p>[10:32:30] 开始数据清洗...</p>
+                    <p>[10:32:35] 脱敏处理完成</p>
+                    <p>[10:32:40] 开始风格分析...</p>
+                    <p>[10:33:15] 识别到 156 个高频词汇</p>
+                    <p>[10:33:20] 分析句式结构...</p>
+                </div>
+            </div>
+
+            <button onclick="cancelExtraction()" class="w-full mt-6 py-3 border border-red-400/50 text-red-400 hover:bg-red-400/10 rounded-xl transition-colors">
+                取消提取
+            </button>
+        </div>
+
+        <!-- 步骤3: 结果展示 -->
+        <div id="step3" class="step-content hidden">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-green-500/20 rounded-full mb-4">
+                    <span class="text-3xl">✓</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">提取完成</h2>
+                <p class="text-gray-400">你的个人风格画像已生成</p>
+            </div>
+
+            <!-- 风格雷达图 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="font-bold text-tech-blue mb-4 text-center">个人风格雷达图</h3>
+                <div class="flex justify-center">
+                    <svg viewBox="0 0 300 300" class="w-64 h-64 radar-chart">
+                        <!-- 背景网格 -->
+                        <polygon points="150,30 240,90 240,180 150,240 60,180 60,90" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <polygon points="150,70 210,105 210,165 150,200 90,165 90,105" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <polygon points="150,110 180,125 180,145 150,160 120,145 120,125" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <!-- 轴线 -->
+                        <line x1="150" y1="30" x2="150" y2="240" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <line x1="60" y1="90" x2="240" y2="180" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <line x1="240" y1="90" x2="60" y2="180" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <!-- 数据 -->
+                        <polygon points="150,50 220,100 200,170 150,220 80,170 90,100" fill="rgba(59, 130, 246, 0.3)" stroke="#3b82f6" stroke-width="2"/>
+                        <!-- 标签 -->
+                        <text x="150" y="20" text-anchor="middle" fill="#3b82f6" font-size="12">幽默</text>
+                        <text x="250" y="85" text-anchor="start" fill="#3b82f6" font-size="12">正式</text>
+                        <text x="250" y="195" text-anchor="start" fill="#3b82f6" font-size="12">理性</text>
+                        <text x="150" y="260" text-anchor="middle" fill="#3b82f6" font-size="12">委婉</text>
+                        <text x="50" y="195" text-anchor="end" fill="#3b82f6" font-size="12">直接</text>
+                        <text x="50" y="85" text-anchor="end" fill="#3b82f6" font-size="12">感性</text>
+                    </svg>
+                </div>
+                <div class="text-center mt-4">
+                    <p class="text-sm text-gray-300">综合风格标签</p>
+                    <div class="flex flex-wrap justify-center gap-2 mt-2">
+                        <span class="px-3 py-1 bg-tech-blue/20 text-tech-blue rounded-full text-sm">温和理性</span>
+                        <span class="px-3 py-1 bg-tech-blue/20 text-tech-blue rounded-full text-sm">幽默风趣</span>
+                        <span class="px-3 py-1 bg-tech-blue/20 text-tech-blue rounded-full text-sm">善于倾听</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 详细分析 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="bg-white/5 rounded-xl p-4">
+                    <h4 class="font-bold text-tech-blue mb-3">语言习惯</h4>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">1. 哈哈</span>
+                            <span>892次</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">2. 真的</span>
+                            <span>756次</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">3. 感觉</span>
+                            <span>634次</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">4. 知道</span>
+                            <span>598次</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">5. 就是</span>
+                            <span>542次</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <p class="text-xs text-gray-400">平均句长: 23字</p>
+                        <p class="text-xs text-gray-400">emoji使用: 频繁</p>
+                    </div>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4">
+                    <h4 class="font-bold text-tech-blue mb-3">情感表达</h4>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>情感强度分布</span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs w-8">高</span>
+                                    <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                                        <div class="h-full bg-red-400 rounded-full" style="width: 35%"></div>
+                                    </div>
+                                    <span class="text-xs">35%</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs w-8">中</span>
+                                    <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                                        <div class="h-full bg-yellow-400 rounded-full" style="width: 50%"></div>
+                                    </div>
+                                    <span class="text-xs">50%</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs w-8">低</span>
+                                    <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                                        <div class="h-full bg-green-400 rounded-full" style="width: 15%"></div>
+                                    </div>
+                                    <span class="text-xs">15%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-white/10">
+                            <p class="text-xs text-gray-400 mb-1">主要情感: 开心、感动、期待、担忧</p>
+                            <p class="text-xs text-gray-400">表达方式: 直接 + 温和</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 记忆图谱预览 -->
+            <div class="bg-white/5 rounded-xl p-4 mb-6">
+                <h4 class="font-bold text-tech-blue mb-3">记忆图谱预览</h4>
+                <div class="h-32 bg-gradient-to-br from-tech-blue/10 to-data-green/10 rounded-lg flex items-center justify-center mb-3">
+                    <div class="text-center">
+                        <div class="text-4xl mb-2">🕸️</div>
+                        <p class="text-sm text-gray-400">关系网络图</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-4 text-center text-sm">
+                    <div>
+                        <p class="text-2xl font-bold text-tech-blue">5</p>
+                        <p class="text-gray-400 text-xs">重要人物</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-data-green">12</p>
+                        <p class="text-gray-400 text-xs">重要事件</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-warning-yellow">8</p>
+                        <p class="text-gray-400 text-xs">关键话题</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="grid grid-cols-3 gap-4">
+                <button class="py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors text-sm">
+                    📥 导出风格报告
+                </button>
+                <button class="py-3 bg-tech-blue hover:bg-blue-600 rounded-xl transition-colors text-sm">
+                    🎯 应用到AI伴侣
+                </button>
+                <button class="py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors text-sm">
+                    🔄 重新提取
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let selectedFile = null;
+        let extractionInterval = null;
+
+        function selectPlatform(element) {
+            document.querySelectorAll('.platform-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        function dragOverHandler(event) {
+            event.preventDefault();
+            document.getElementById('upload-zone').classList.add('dragover');
+        }
+
+        function dragLeaveHandler(event) {
+            event.preventDefault();
+            document.getElementById('upload-zone').classList.remove('dragover');
+        }
+
+        function dropHandler(event) {
+            event.preventDefault();
+            document.getElementById('upload-zone').classList.remove('dragover');
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        document.getElementById('upload-zone').addEventListener('click', function() {
+            document.getElementById('file-input').click();
+        });
+
+        function fileSelected(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            selectedFile = file;
+            document.getElementById('filename').textContent = file.name;
+            document.getElementById('filesize').textContent = (file.size / 1024 / 1024).toFixed(1) + ' MB';
+            document.getElementById('selected-file').classList.remove('hidden');
+            document.getElementById('start-btn').disabled = false;
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            document.getElementById('selected-file').classList.add('hidden');
+            document.getElementById('file-input').value = '';
+            document.getElementById('start-btn').disabled = true;
+        }
+
+        function startExtraction() {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            
+            let progress = 0;
+            extractionInterval = setInterval(() => {
+                progress += Math.random() * 3;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(extractionInterval);
+                    setTimeout(() => {
+                        document.getElementById('step2').classList.add('hidden');
+                        document.getElementById('step3').classList.remove('hidden');
+                    }, 500);
+                }
+                document.getElementById('progress-bar').style.width = progress + '%';
+                document.getElementById('overall-progress').textContent = Math.floor(progress);
+            }, 200);
+        }
+
+        function cancelExtraction() {
+            if (extractionInterval) {
+                clearInterval(extractionInterval);
+            }
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

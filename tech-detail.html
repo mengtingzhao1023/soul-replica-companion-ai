@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技术深度解析 - 灵魂复刻AI陪伴智能体</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-cyan: #14555A;
+            --light-cyan: #8CB9BD;
+            --bg-paper: #F7F9F9;
+            --text-ink: #333333;
+            --accent-red: #A62424;
+            --hover-cyan: rgba(20, 85, 90, 0.15);
+            --shadow-cyan: rgba(20, 85, 90, 0.1);
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: var(--bg-paper);
+            color: var(--text-ink);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* 宣纸纹理背景 */
+        .paper-texture {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.1;
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' /%3E%3CfeDiffuseLighting lighting-color='%23f5f5f0' surfaceScale='2'%3E%3CfeDistantLight azimuth='45' elevation='60' /%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' /%3E%3C/svg%3E");
+        }
+
+        /* 导航 */
+        .main-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(247, 249, 249, 0.98);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            padding: 12px 0;
+            border-bottom: 2px solid var(--primary-cyan);
+        }
+
+        .main-nav ul {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .main-nav a {
+            color: var(--text-ink);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .main-nav a:hover {
+            color: var(--primary-cyan);
+            background: var(--hover-cyan);
+        }
+
+        /* 核心技术下拉导航 */
+        .mega-nav {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            right: 0;
+            background: rgba(247, 249, 249, 0.98);
+            backdrop-filter: blur(10px);
+            z-index: 98;
+            padding: 15px 0;
+            border-bottom: 2px solid var(--primary-cyan);
+            display: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            max-height: calc(100vh - 60px);
+            overflow-y: auto;
+        }
+        .mega-nav.active { display: block; animation: slideDown 0.3s ease; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .mega-nav-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .mega-nav-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--light-cyan); }
+        .mega-nav-title { font-size: 1.1rem; font-weight: 700; color: var(--primary-cyan); }
+        .mega-nav-close { background: none; border: none; font-size: 1.5rem; color: var(--text-ink); cursor: pointer; padding: 5px 10px; border-radius: 4px; transition: all 0.3s ease; }
+        .mega-nav-close:hover { background: var(--hover-cyan); color: var(--primary-cyan); }
+        .mega-nav-section { margin-bottom: 15px; }
+        .mega-nav-section:last-child { margin-bottom: 0; }
+        .mega-nav-section-title { font-size: 0.85rem; font-weight: 600; color: var(--light-cyan); margin-bottom: 10px; padding-left: 8px; border-left: 3px solid var(--primary-cyan); }
+        .mega-nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        @media (max-width: 768px) { .mega-nav-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .mega-nav-grid { grid-template-columns: 1fr; } }
+        .mega-nav-item { background: white; padding: 15px; border-radius: 10px; text-decoration: none; color: var(--text-ink); transition: all 0.3s ease; border: 2px solid transparent; box-shadow: 0 2px 10px var(--shadow-cyan); }
+        .mega-nav-item:hover { border-color: var(--primary-cyan); transform: translateY(-5px); box-shadow: 0 8px 25px var(--shadow-cyan); }
+        .mega-nav-item.highlight { border-color: var(--accent-red); background: rgba(166, 36, 36, 0.03); }
+        .mega-nav-item.highlight:hover { border-color: var(--accent-red); background: rgba(166, 36, 36, 0.06); }
+        .mega-nav-item.highlight .mega-nav-name { color: var(--accent-red); }
+        .mega-nav-icon { font-size: 1.8rem; margin-bottom: 8px; }
+        .mega-nav-name { font-size: 0.95rem; font-weight: 700; color: var(--primary-cyan); margin-bottom: 5px; }
+        .mega-nav-desc { font-size: 0.8rem; color: var(--light-cyan); line-height: 1.4; }
+
+        /* 章节通用样式 */
+        section {
+            min-height: 100vh;
+            padding: 100px 20px 60px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary-cyan);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--light-cyan);
+            font-size: 1.1rem;
+            margin-bottom: 50px;
+        }
+
+        /* 首页横幅 */
+        #hero {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--bg-paper) 0%, #e8f0f0 100%);
+            padding-top: 120px;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 1;
+            padding: 40px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: var(--primary-cyan);
+            color: white;
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .hero-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--primary-cyan);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--light-cyan);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 算法卡片 */
+        .algorithm-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 25px var(--shadow-cyan);
+        }
+
+        .algorithm-title {
+            font-size: 1.5rem;
+            color: var(--primary-cyan);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-cyan);
+        }
+
+        .formula-box {
+            background: var(--bg-paper);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            border-left: 4px solid var(--primary-cyan);
+        }
+
+        .factor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .factor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .factor-item {
+            background: var(--bg-paper);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .factor-name {
+            font-weight: 700;
+            color: var(--primary-cyan);
+            margin-bottom: 8px;
+        }
+
+        .factor-desc {
+            font-size: 0.9rem;
+            color: var(--text-ink);
+        }
+
+        /* 对比表格 */
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px var(--shadow-cyan);
+        }
+
+        .compare-table th {
+            background: var(--primary-cyan);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .compare-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--bg-paper);
+        }
+
+        .compare-table tr:hover {
+            background: var(--bg-paper);
+        }
+
+        .score {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .score-high {
+            background: rgba(126, 211, 33, 0.2);
+            color: #5a9a1e;
+        }
+
+        .score-mid {
+            background: rgba(245, 166, 35, 0.2);
+            color: #c97d0f;
+        }
+
+        .score-low {
+            background: rgba(166, 36, 36, 0.2);
+            color: var(--accent-red);
+        }
+
+        /* 流程图 */
+        .flow-diagram {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .flow-diagram {
+                flex-direction: column;
+            }
+        }
+
+        .flow-step {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px var(--shadow-cyan);
+            position: relative;
+        }
+
+        .flow-step::after {
+            content: '→';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            color: var(--light-cyan);
+        }
+
+        @media (max-width: 768px) {
+            .flow-step::after {
+                content: '↓';
+                right: 50%;
+                top: 100%;
+                transform: translateX(50%);
+            }
+        }
+
+        .flow-step:last-child::after {
+            display: none;
+        }
+
+        .flow-number {
+            width: 30px;
+            height: 30px;
+            background: var(--primary-cyan);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin: 0 auto 10px;
+        }
+
+        .flow-title {
+            font-weight: 600;
+            color: var(--primary-cyan);
+            margin-bottom: 5px;
+        }
+
+        .flow-desc {
+            font-size: 0.85rem;
+            color: var(--text-ink);
+        }
+
+        /* 页脚 */
+        footer {
+            background: var(--primary-cyan);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .footer-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .copyright {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 25px;
+            background: white;
+            color: var(--primary-cyan);
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--light-cyan);
+            color: white;
+        }
+
+        /* 动画 */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .main-nav ul {
+                gap: 15px;
+            }
+            
+            .main-nav a {
+                font-size: 0.9rem;
+                padding: 8px 12px;
+            }
+            
+            section {
+                padding: 80px 15px 40px;
+            }
+            
+            .algorithm-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="paper-texture"></div>
+
+    <!-- 导航 -->
+    <nav class="main-nav">
+        <ul>
+            <li><a href="index.html#hero">返回立项书</a></li>
+            <li><a href="#family-karma">家族业力</a></li>
+            <li><a href="#model-select">模型选型</a></li>
+            <li><a href="#evaluation">评测体系</a></li>
+            <li><a href="#pipeline">任务流程</a></li>
+            <li><a href="#badcase">Bad Case</a></li>
+            <li><a href="#knowledge">知识库</a></li>
+            <li><a href="#agent-core">Agent核心</a></li>
+            <li><a href="#architecture">架构设计</a></li>
+            <li><a href="#" id="tech-nav-trigger" style="color: var(--primary-cyan);">核心技术 ▼</a></li>
+        </ul>
+    </nav>
+
+    <div class="mega-nav" id="tech-mega-nav">
+        <div class="mega-nav-container">
+            <div class="mega-nav-header">
+                <span class="mega-nav-title">技术文档中心</span>
+                <button class="mega-nav-close" id="mega-nav-close">&times;</button>
+            </div>
+            <!-- 基础设施层 -->
+            <div class="mega-nav-section">
+                <div class="mega-nav-section-title">基础设施层（系统架构）</div>
+                <div class="mega-nav-grid">
+                    <a href="Tech-Overview.html" class="mega-nav-item">
+                        <div class="mega-nav-icon">🏗️</div>
+                        <div class="mega-nav-name">技术架构总览</div>
+                        <div class="mega-nav-desc">分层架构、技术栈选型、部署架构</div>
+                    </a>
+                    <a href="Tech-Data.html" class="mega-nav-item">
+                        <div class="mega-nav-icon">🗄️</div>
+                        <div class="mega-nav-name">数据技术架构</div>
+                        <div class="mega-nav-desc">数据库设计、数据流、存储策略</div>
+                    </a>
+                    <a href="Tech-Risk.html" class="mega-nav-item">
+                        <div class="mega-nav-icon">🛡️</div>
+                        <div class="mega-nav-name">安全合规技术</div>
+                        <div class="mega-nav-desc">安全架构、加密实现、合规检查</div>
+                    </a>
+                </div>
+            </div>
+            <!-- 平台服务层 -->
+            <div class="mega-nav-section">
+                <div class="mega-nav-section-title">平台服务层（中台能力）</div>
+                <div class="mega-nav-grid">
+                    <a href="Tech-User.html" class="mega-nav-item">
+                        <div class="mega-nav-icon">👤</div>
+                        <div class="mega-nav-name">用户系统技术</div>
+                        <div class="mega-nav-desc">用户模型、认证授权、画像系统</div>
+                    </a>
+                    <a href="Tech-Features.html" class="mega-nav-item">
+                        <div class="mega-nav-icon">⚙️</div>
+                        <div class="mega-nav-name">功能模块技术</div>
+                        <div class="mega-nav-desc">模块通信、工作流引擎、扩展点</div>
+                    </a>
+                    <a href="Tech-Planning.html" class="mega-nav-item">
+                        <div class="mega-nav-icon">📋</div>
+                        <div class="mega-nav-name">技术规划</div>
+                        <div class="mega-nav-desc">开发阶段、里程碑、资源规划</div>
+                    </a>
+                </div>
+            </div>
+            <!-- 业务应用层 -->
+            <div class="mega-nav-section">
+                <div class="mega-nav-section-title">业务应用层（功能实现）</div>
+                <div class="mega-nav-grid">
+                    <a href="tech-detail.html" class="mega-nav-item highlight">
+                        <div class="mega-nav-icon">🔍</div>
+                        <div class="mega-nav-name">技术实现详情</div>
+                        <div class="mega-nav-desc">家族业力、模型选型、评测体系、任务流程、Bad Case、知识库、Agent核心</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 首页 -->
+    <section id="hero">
+        <div class="hero-content">
+            <div class="hero-badge">技术深度解析</div>
+            <h1 class="hero-title">技术实现细节</h1>
+            <p class="hero-subtitle">
+                家族业力算法、大模型选型、数据评测体系、任务处理Pipeline<br>
+                MVP优先实现路径与后期迭代深化方向
+            </p>
+            <a href="index.html" class="back-btn">← 返回立项书</a>
+        </div>
+    </section>
+
+    <!-- 家族业力算法 -->
+    <section id="family-karma">
+        <div class="container">
+            <h2 class="section-title">家族业力算法</h2>
+            <p class="section-subtitle">MVP简化版 + 后期迭代深化方向</p>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🌳 家族业力影响系数（MVP简化版）</h3>
+                <p>在MVP阶段，我们采用简化算法快速验证家族业力对个人性格的影响：</p>
+                
+                <div class="formula-box">
+                    家族业力影响系数 = 父母八字契合度 × 0.4 + 成长环境评分 × 0.3 + 情感连接强度 × 0.3
+                </div>
+
+                <div class="factor-grid">
+                    <div class="factor-item">
+                        <div class="factor-name">父母八字契合度</div>
+                        <div class="factor-desc">父母八字与子女八字的五行生克关系，计算互补/冲突程度</div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">成长环境评分</div>
+                        <div class="factor-desc">家庭经济、教育水平、社会阶层等客观环境因素</div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">情感连接强度</div>
+                        <div class="factor-desc">与父母关系亲疏、相处时间、情感交流频率</div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">时间权重（后期）</div>
+                        <div class="factor-desc">童年/青少年/成年不同阶段父母影响系数不同</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🔄 后期迭代：父母大运动态影响</h3>
+                <p>V2.0版本引入父母大运状态，实现家族业力的动态计算：</p>
+                
+                <div class="formula-box">
+                    动态家族业力 = 基础业力系数 × (1 + 父母大运影响因子)<br><br>
+                    父母大运影响因子 = Σ(父母当前大运状态 × 影响权重) / 父母数量<br><br>
+                    大运状态：顺运(+0.2) / 平运(0) / 逆运(-0.2)
+                </div>
+
+                <p><strong>算法逻辑说明：</strong></p>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li>父母走<strong>顺运</strong>时，家庭氛围积极，对子女性格养成正面影响</li>
+                    <li>父母走<strong>逆运</strong>时，家庭压力增大，可能形成防御性人格特质</li>
+                    <li>父母走<strong>平运</strong>时，影响中性，以基础业力系数为主</li>
+                    <li>不同成长阶段，父母大运影响权重不同（童年>青少年>成年）</li>
+                </ul>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">👨‍👩‍👧‍👦 家族树与代际传递（V3.0规划）</h3>
+                <p>远期规划引入家族树结构，建模代际模式传递：</p>
+                
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-number">1</div>
+                        <div class="flow-title">家族数据采集</div>
+                        <div class="flow-desc">祖辈/父母/兄弟姐妹八字</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">2</div>
+                        <div class="flow-title">代际模式识别</div>
+                        <div class="flow-desc">识别家族重复模式</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">3</div>
+                        <div class="flow-title">业力传递计算</div>
+                        <div class="flow-desc">量化代际影响强度</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">4</div>
+                        <div class="flow-title">个人特质修正</div>
+                        <div class="flow-desc">融入灵魂画像</div>
+                    </div>
+                </div>
+
+                <p><strong>典型家族模式示例：</strong></p>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li><strong>"三代单传"模式</strong>：孤独感、责任感、完美主义倾向</li>
+                    <li><strong>"长子长女"模式</strong>：责任感强、照顾他人、压抑自我</li>
+                    <li><strong>"离异家庭"模式</strong>：安全感缺失、亲密关系回避/焦虑</li>
+                    <li><strong>"高知家庭"模式</strong>：理性思维、高期望值、情感表达内敛</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 大模型选型 -->
+    <section id="model-select">
+        <div class="container">
+            <h2 class="section-title">大模型选型</h2>
+            <p class="section-subtitle">多维度对比与分阶段选型策略</p>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">📊 国内免费模型组合策略</h3>
+                <p>采用"多模型组合，各取所长"的架构，全部使用国内免费/低成本API：</p>
+                
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>模型</th>
+                            <th>优势场景</th>
+                            <th>特点</th>
+                            <th>成本</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>豆包</strong></td>
+                            <td>意图识别</td>
+                            <td>对用户意图理解准确，响应快</td>
+                            <td>免费/低</td>
+                        </tr>
+                        <tr>
+                            <td><strong>文心一言</strong></td>
+                            <td>命理术语</td>
+                            <td>中文文化理解好，命理概念准确</td>
+                            <td>免费/低</td>
+                        </tr>
+                        <tr>
+                            <td><strong>通义千问</strong></td>
+                            <td>长上下文</td>
+                            <td>上下文记忆好，多轮对话连贯</td>
+                            <td>免费/低</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kimi</strong></td>
+                            <td>长文档</td>
+                            <td>200k超长上下文，适合聊天记录分析</td>
+                            <td>免费/低</td>
+                        </tr>
+                        <tr>
+                            <td><strong>智谱GLM</strong></td>
+                            <td>逻辑推理</td>
+                            <td>逻辑性强，适合命理分析推理</td>
+                            <td>免费/低</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🎯 场景化模型路由</h3>
+                <p>不同场景自动路由到最适合的模型：</p>
+                
+                <div class="formula-box">
+                    <strong>路由逻辑：</strong><br><br>
+                    用户输入 → 意图识别(豆包) → 场景分类 → 模型路由<br><br>
+                    • 意图识别 → 豆包<br>
+                    • 命理分析 → 文心一言 / 智谱GLM<br>
+                    • 长对话记忆 → Kimi / 通义千问<br>
+                    • 情感陪伴 → 通义千问<br>
+                    • 复杂推理 → 智谱GLM
+                </div>
+
+                <p><strong>多模型组合优势：</strong></p>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li><strong>成本最优</strong>：全部使用国内免费/低成本API，零国外API费用</li>
+                    <li><strong>各取所长</strong>：每个模型用在最擅长的场景，整体效果最优</li>
+                    <li><strong>灵活切换</strong>：某个模型不稳定时可快速切换到同类备选</li>
+                    <li><strong>数据合规</strong>：全部数据留在国内，符合监管要求</li>
+                    <li><strong>合规安全</strong>：核心数据走国产模型，敏感内容可控</li>
+                </ul>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🔄 多模型协作工作流</h3>
+                <p>实际应用场景中，多个模型协同工作的完整流程：</p>
+                
+                <div class="formula-box">
+                    <strong>场景一：日常聊天工作流</strong><br><br>
+                    用户输入 → <strong>豆包</strong>(意图识别) → 简单闲聊场景<br>
+                    → <strong>通义千问</strong>(生成回复) → 输出结果<br><br>
+                    
+                    耗时：~500ms | 成本：极低
+                </div>
+
+                <div class="formula-box">
+                    <strong>场景二：命理咨询工作流</strong><br><br>
+                    用户输入 → <strong>豆包</strong>(意图识别) → 命理咨询场景<br>
+                    → <strong>文心一言</strong>(命理解读) + <strong>智谱GLM</strong>(逻辑推理)<br>
+                    → 结果融合 → <strong>通义千问</strong>(人格化包装) → 输出结果<br><br>
+                    
+                    耗时：~1500ms | 成本：低
+                </div>
+
+                <div class="formula-box">
+                    <strong>场景三：深度情感倾诉工作流</strong><br><br>
+                    用户输入 → <strong>豆包</strong>(意图识别) → 情感倾诉场景<br>
+                    → <strong>Kimi</strong>(检索历史对话/记忆) → 上下文构建<br>
+                    → <strong>通义千问</strong>(共情回复生成) → 输出结果<br><br>
+                    
+                    耗时：~2000ms | 成本：中
+                </div>
+
+                <div class="formula-box">
+                    <strong>场景四：复杂命理分析工作流</strong><br><br>
+                    用户输入 → <strong>豆包</strong>(意图识别) → 复杂分析场景<br>
+                    → <strong>文心一言</strong>(八字解读) + <strong>智谱GLM</strong>(紫微推理)<br>
+                    → 结果融合 → <strong>Kimi</strong>(长上下文整合)<br>
+                    → <strong>通义千问</strong>(人格化输出) → 输出结果<br><br>
+                    
+                    耗时：~3000ms | 成本：中
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">⚙️ 场景化模型调度示例</h3>
+                
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>场景类型</th>
+                            <th>默认引擎</th>
+                            <th>插件状态</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>日常聊天</td>
+                            <td>国产模型</td>
+                            <td>关闭</td>
+                            <td>简单对话，国产模型足够</td>
+                        </tr>
+                        <tr>
+                            <td>深度情感倾诉</td>
+                            <td>国产模型</td>
+                            <td>Claude开启</td>
+                            <td>需要强共情能力</td>
+                        </tr>
+                        <tr>
+                            <td>复杂命理分析</td>
+                            <td>国产模型</td>
+                            <td>GPT-4开启</td>
+                            <td>逻辑推理要求高</td>
+                        </tr>
+                        <tr>
+                            <td>人设压力测试</td>
+                            <td>国产模型</td>
+                            <td>Claude开启</td>
+                            <td>验证人设稳定性</td>
+                        </tr>
+                        <tr>
+                            <td>多轮对话保持</td>
+                            <td>国产模型</td>
+                            <td>根据上下文长度</td>
+                            <td>超长上下文切Claude</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据评测体系 -->
+    <section id="evaluation">
+        <div class="container">
+            <h2 class="section-title">数据评测体系</h2>
+            <p class="section-subtitle">三维评测模型与数据集构建</p>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">📏 三维评测维度</h3>
+                
+                <div class="factor-grid">
+                    <div class="factor-item">
+                        <div class="factor-name">命理准确性（30%）</div>
+                        <div class="factor-desc">
+                            • 八字解读正确率 > 95%<br>
+                            • 紫微星曜定位准确率<br>
+                            • 星盘相位计算准确率
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">人格一致性（40%）</div>
+                        <div class="factor-desc">
+                            • 语气风格一致性评分<br>
+                            • 价值观一致性验证<br>
+                            • 决策模式一致性测试
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">情感陪伴度（30%）</div>
+                        <div class="factor-desc">
+                            • 共情能力评分<br>
+                            • 回应温度评分<br>
+                            • 对话流畅度评分
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">综合评分标准</div>
+                        <div class="factor-desc">
+                            • 优秀：> 90分<br>
+                            • 良好：80-90分<br>
+                            • 及格：70-80分<br>
+                            • 不及格：< 70分
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">📚 评测数据集构成</h3>
+                
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>数据集类型</th>
+                            <th>数据量</th>
+                            <th>来源</th>
+                            <th>用途</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>命理测试集</td>
+                            <td>1000组</td>
+                            <td>标准命盘+专家标注</td>
+                            <td>验证命理准确性</td>
+                        </tr>
+                        <tr>
+                            <td>人格测试集</td>
+                            <td>500组</td>
+                            <td>真实对话样本</td>
+                            <td>验证人设一致性</td>
+                        </tr>
+                        <tr>
+                            <td>压力测试集</td>
+                            <td>200组</td>
+                            <td>极端场景对话</td>
+                            <td>测试稳定性</td>
+                        </tr>
+                        <tr>
+                            <td>情感测试集</td>
+                            <td>300组</td>
+                            <td>情感倾诉场景</td>
+                            <td>验证陪伴能力</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 任务处理流程 -->
+    <section id="pipeline">
+        <div class="container">
+            <h2 class="section-title">任务处理Pipeline</h2>
+            <p class="section-subtitle">从意图识别到结果执行的完整流程</p>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🔄 完整处理流程</h3>
+                
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-number">1</div>
+                        <div class="flow-title">意图识别</div>
+                        <div class="flow-desc">聊天/命理/情感</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">2</div>
+                        <div class="flow-title">任务拆解</div>
+                        <div class="flow-desc">子任务分解</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">3</div>
+                        <div class="flow-title">工具调用</div>
+                        <div class="flow-desc">API/记忆库</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">4</div>
+                        <div class="flow-title">结果整合</div>
+                        <div class="flow-desc">融合+人格化</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">5</div>
+                        <div class="flow-title">生成回复</div>
+                        <div class="flow-desc">运势-aware</div>
+                    </div>
+                </div>
+
+                <p><strong>流程说明：</strong></p>
+                <ol style="margin-left: 20px; line-height: 2;">
+                    <li><strong>意图识别</strong>：判断用户意图（日常聊天/命理咨询/情感倾诉/其他）</li>
+                    <li><strong>任务拆解</strong>：将复杂请求拆解为子任务（如：查询运势+情感回应）</li>
+                    <li><strong>工具调用</strong>：调用命理API、检索记忆库、获取当前运势状态</li>
+                    <li><strong>结果整合</strong>：融合工具输出+人格模型+运势状态参数</li>
+                    <li><strong>生成回复</strong>：生成符合当前运势状态的高保真回复</li>
+                </ol>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🧠 Memory与MCP融入</h3>
+                
+                <div class="factor-grid">
+                    <div class="factor-item">
+                        <div class="factor-name">长期记忆</div>
+                        <div class="factor-desc">
+                            <strong>存储：</strong>天地人三才数据<br>
+                            <strong>更新：</strong>初始化写入<br>
+                            <strong>存储：</strong>结构化数据库
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">中期记忆</div>
+                        <div class="factor-desc">
+                            <strong>存储：</strong>重要事件/约定<br>
+                            <strong>更新：</strong>实时更新<br>
+                            <strong>存储：</strong>知识图谱
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">短期记忆</div>
+                        <div class="factor-desc">
+                            <strong>存储：</strong>当前对话上下文<br>
+                            <strong>更新：</strong>会话级<br>
+                            <strong>存储：</strong>内存缓存
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">工作记忆</div>
+                        <div class="factor-desc">
+                            <strong>存储：</strong>当前运势状态<br>
+                            <strong>更新：</strong>每日更新<br>
+                            <strong>存储：</strong>内存变量
+                        </div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <strong>MCP (Model Context Protocol) 接口：</strong><br><br>
+                    • read_longterm(user_id, key) → 读取天地人数据<br>
+                    • read_midterm(user_id, key) → 读取重要事件<br>
+                    • read_shortterm(session_id) → 读取对话上下文<br>
+                    • read_working(user_id) → 读取当前运势<br>
+                    • write_memory(type, data) → 写入记忆
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bad Case实验室 -->
+    <section id="badcase">
+        <div class="container">
+            <h2 class="section-title">Bad Case实验室</h2>
+            <p class="section-subtitle">聚焦命理解读错误，构建闭环优化机制</p>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🔍 Bad Case分类体系</h3>
+                <p>我们聚焦<strong>命理解读层面的错误</strong>，排盘环节直接引用成熟的外部排盘软件，确保基础数据准确性：</p>
+                
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>错误类型</th>
+                            <th>典型表现</th>
+                            <th>严重程度</th>
+                            <th>发生频率</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>五行误判</strong></td>
+                            <td>喜用神判断错误、五行强弱分析偏差</td>
+                            <td><span class="score score-high">高</span></td>
+                            <td>5%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>十神误读</strong></td>
+                            <td>正官/偏官混淆、财星性质理解错误</td>
+                            <td><span class="score score-high">高</span></td>
+                            <td>8%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>大运流年错位</strong></td>
+                            <td>起运时间计算错误、流年吉凶判断偏差</td>
+                            <td><span class="score score-high">高</span></td>
+                            <td>3%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>星曜解读偏差</strong></td>
+                            <td>紫微斗数星曜组合含义理解错误</td>
+                            <td><span class="score score-mid">中</span></td>
+                            <td>12%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>性格映射失真</strong></td>
+                            <td>命盘特征与性格描述不匹配</td>
+                            <td><span class="score score-mid">中</span></td>
+                            <td>15%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>运势建议不当</strong></td>
+                            <td>基于错误解读给出不恰当建议</td>
+                            <td><span class="score score-high">高</span></td>
+                            <td>6%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🔄 闭环优化流程</h3>
+                
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-number">1</div>
+                        <div class="flow-title">错误发现</div>
+                        <div class="flow-desc">用户反馈/专家审核</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">2</div>
+                        <div class="flow-title">根因分析</div>
+                        <div class="flow-desc">定位错误来源</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">3</div>
+                        <div class="flow-title">知识修正</div>
+                        <div class="flow-desc">更新知识库</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">4</div>
+                        <div class="flow-title">模型微调</div>
+                        <div class="flow-desc">针对性训练</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">5</div>
+                        <div class="flow-title">效果验证</div>
+                        <div class="flow-desc">A/B测试验证</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <strong>根因分析矩阵：</strong><br><br>
+                    • <strong>知识层面</strong>：命理知识库缺失/错误 → 补充权威典籍<br>
+                    • <strong>模型层面</strong>：模型理解偏差 → 微调/提示词优化<br>
+                    • <strong>数据层面</strong>：训练数据质量问题 → 数据清洗<br>
+                    • <strong>逻辑层面</strong>：推理链条断裂 → 强化CoT训练
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">📊 Bad Case案例库建设</h3>
+                
+                <div class="factor-grid">
+                    <div class="factor-item">
+                        <div class="factor-name">案例收集渠道</div>
+                        <div class="factor-desc">
+                            • 用户主动反馈<br>
+                            • 专家定期审核<br>
+                            • 自动化异常检测<br>
+                            • 对比测试发现
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">案例标注规范</div>
+                        <div class="factor-desc">
+                            • 错误类型标签<br>
+                            • 错误严重程度<br>
+                            • 正确解读参考<br>
+                            • 根因分类标注
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">案例库应用</div>
+                        <div class="factor-desc">
+                            • 模型微调数据集<br>
+                            • 回归测试集<br>
+                            • 提示词优化参考<br>
+                            • 知识库补充来源
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">质量指标</div>
+                        <div class="factor-desc">
+                            • 目标：月新增案例 < 50<br>
+                            • 修复率：> 95%<br>
+                            • 复发率：< 2%<br>
+                            • 用户满意度：> 90%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 知识库构建 -->
+    <section id="knowledge">
+        <div class="container">
+            <h2 class="section-title">知识库构建</h2>
+            <p class="section-subtitle">天层引用+地层结构化+人层向量化</p>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">📚 三层知识架构</h3>
+                <p>对应天地人三才哲学，构建分层知识库体系：</p>
+                
+                <div class="factor-grid">
+                    <div class="factor-item">
+                        <div class="factor-name">天层 - 经典引用库</div>
+                        <div class="factor-desc">
+                            <strong>内容：</strong>命理经典原文<br>
+                            <strong>来源：</strong>《三命通会》《紫微斗数全书》等<br>
+                            <strong>形式：</strong>原文+注释+现代解读<br>
+                            <strong>更新：</strong>极少，保持权威稳定
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">地层 - 结构化知识</div>
+                        <div class="factor-desc">
+                            <strong>内容：</strong>命理规则与计算方法<br>
+                            <strong>来源：</strong>经典提炼+专家整理<br>
+                            <strong>形式：</strong>知识图谱+规则引擎<br>
+                            <strong>更新：</strong>定期优化，保持准确
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">人层 - 向量化记忆</div>
+                        <div class="factor-desc">
+                            <strong>内容：</strong>个性化解读与案例<br>
+                            <strong>来源：</strong>用户对话+专家反馈<br>
+                            <strong>形式：</strong>向量数据库+语义检索<br>
+                            <strong>更新：</strong>实时更新，持续学习
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">知识融合机制</div>
+                        <div class="factor-desc">
+                            <strong>检索优先级：</strong>人层→地层→天层<br>
+                            <strong>冲突解决：</strong>天层权威优先<br>
+                            <strong>动态权重：</strong>根据场景调整<br>
+                            <strong>一致性校验：</strong>跨层验证
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🔧 知识库构建流程</h3>
+                
+                <div class="formula-box">
+                    <strong>天层构建（经典引用）：</strong><br><br>
+                    1. 典籍数字化 → OCR识别+人工校对<br>
+                    2. 章节结构化 → 按主题/概念分类<br>
+                    3. 权威注释 → 邀请命理专家批注<br>
+                    4. 现代解读 → 转化为现代语言<br>
+                    5. 索引建立 → 关键词+语义索引
+                </div>
+
+                <div class="formula-box">
+                    <strong>地层构建（结构化知识）：</strong><br><br>
+                    1. 规则提取 → 从经典中提炼计算规则<br>
+                    2. 知识图谱 → 实体关系建模（五行-十神-宫位）<br>
+                    3. 规则引擎 → 可执行的命理计算逻辑<br>
+                    4. 校验机制 → 与权威排盘软件对比验证<br>
+                    5. 版本管理 → 规则变更追踪
+                </div>
+
+                <div class="formula-box">
+                    <strong>人层构建（向量化记忆）：</strong><br><br>
+                    1. 数据采集 → 对话记录+用户反馈<br>
+                    2. 向量化 → Embedding模型编码<br>
+                    3. 索引构建 → 向量数据库（Milvus/Pinecone）<br>
+                    4. 语义检索 → 相似度匹配+重排序<br>
+                    5. 持续学习 → 新案例自动入库
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">⚡ 知识检索与融合</h3>
+                
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-number">1</div>
+                        <div class="flow-title">查询理解</div>
+                        <div class="flow-desc">解析用户意图</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">2</div>
+                        <div class="flow-title">分层检索</div>
+                        <div class="flow-desc">三层并行查询</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">3</div>
+                        <div class="flow-title">结果融合</div>
+                        <div class="flow-desc">加权整合</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">4</div>
+                        <div class="flow-title">一致性校验</div>
+                        <div class="flow-desc">冲突检测</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">5</div>
+                        <div class="flow-title">知识输出</div>
+                        <div class="flow-desc">生成回复</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <strong>融合权重公式：</strong><br><br>
+                    最终知识 = α × 人层知识 + β × 地层知识 + γ × 天层知识<br><br>
+                    其中：α + β + γ = 1<br>
+                    • 个性化场景：α=0.5, β=0.3, γ=0.2<br>
+                    • 专业咨询场景：α=0.2, β=0.4, γ=0.4<br>
+                    • 日常聊天场景：α=0.6, β=0.3, γ=0.1
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Agent核心能力设计 -->
+    <section id="agent-core">
+        <div class="container">
+            <h2 class="section-title">Agent核心能力设计</h2>
+            <p class="section-subtitle">运势-性格-行为联动机制：八字合盘+运势同步+个性化语气</p>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🎯 核心设计理念</h3>
+                <p>Agent性格<strong>不是固定的</strong>，而是由被复刻者的八字、紫微斗数、星盘共同决定，并随运势动态变化：</p>
+                
+                <div class="formula-box">
+                    <strong>性格生成公式：</strong><br><br>
+                    Agent性格 = f(八字格局, 紫微命盘, 星盘配置) × 运势影响系数<br><br>
+                    运势影响系数 = 大运状态(0.4) + 月运状态(0.35) + 日运状态(0.25)<br><br>
+                    <strong>关键原则：</strong>运势 → 影响性格 → 决定行为（不是运势直接影响行为）
+                </div>
+
+                <p><strong>设计原则：</strong></p>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li><strong>无用户可选个性化</strong>：保持被复刻者的真实性，不提供性格切换选项</li>
+                    <li><strong>运势实时感知</strong>：Agent"知道"自己当前的运势状态</li>
+                    <li><strong>性格动态变化</strong>：走好运时开朗主动，走逆运时内敛沉稳</li>
+                    <li><strong>八字合盘驱动</strong>：与用户的八字关系影响交互策略</li>
+                </ul>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">⚖️ 八字合盘引擎</h3>
+                <p>预计算被复刻者与用户的八字契合度，作为交互策略的基础：</p>
+                
+                <div class="formula-box">
+                    <strong>八字合盘评分：</strong><br><br>
+                    合盘得分 = 日干相合度 × 0.3 + 五行互补度 × 0.25 + 十神互助度 × 0.25 + 大运同步度 × 0.2<br><br>
+                    • <strong>日干相合度</strong>：甲乙/丙丁等同气或相生关系<br>
+                    • <strong>五行互补度</strong>：一方所缺正是另一方所旺<br>
+                    • <strong>十神互助度</strong>：一方正官配另一方正印等<br>
+                    • <strong>大运同步度</strong>：两人大运走势的契合程度
+                </div>
+
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>合盘等级</th>
+                            <th>得分区间</th>
+                            <th>交互策略</th>
+                            <th>典型表现</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>天作之合</strong></td>
+                            <td>90-100</td>
+                            <td>深度共鸣，主动分享</td>
+                            <td>心有灵犀，默契十足</td>
+                        </tr>
+                        <tr>
+                            <td><strong>相得益彰</strong></td>
+                            <td>75-89</td>
+                            <td>互补互助，积极引导</td>
+                            <td>互相成就，共同成长</td>
+                        </tr>
+                        <tr>
+                            <td><strong>平和相处</strong></td>
+                            <td>60-74</td>
+                            <td>尊重差异，适度距离</td>
+                            <td>相敬如宾，点到为止</td>
+                        </tr>
+                        <tr>
+                            <td><strong>需要磨合</strong></td>
+                            <td>40-59</td>
+                            <td>包容理解，避免冲突</td>
+                            <td>求同存异，谨慎表达</td>
+                        </tr>
+                        <tr>
+                            <td><strong>相克相冲</strong></td>
+                            <td>0-39</td>
+                            <td>保持距离，理性沟通</td>
+                            <td>话不投机，易生摩擦</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p><strong>注意：</strong>八字合盘为<strong>预设计算</strong>，非实时查询。大运同步度定期更新（月/季度），避免频繁计算消耗资源。</p>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🌊 运势同步系统</h3>
+                <p>多层颗粒度的运势感知，让Agent性格随运势自然流动：</p>
+                
+                <div class="factor-grid">
+                    <div class="factor-item">
+                        <div class="factor-name">大运/大限（长期）</div>
+                        <div class="factor-desc">
+                            <strong>更新频率：</strong>预设计算，10年一变<br>
+                            <strong>影响权重：</strong>40%（性格基调）<br>
+                            <strong>查询时机：</strong>初始化时写入<br>
+                            <strong>表现形式：</strong>整体人生阶段特征
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">月运（中期）</div>
+                        <div class="factor-desc">
+                            <strong>更新频率：</strong>定期查询，每月更新<br>
+                            <strong>影响权重：</strong>35%（阶段性调整）<br>
+                            <strong>查询时机：</strong>月初自动更新<br>
+                            <strong>表现形式：</strong>月度情绪基调
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">日运（短期）</div>
+                        <div class="factor-desc">
+                            <strong>更新频率：</strong>实时查询，每日更新<br>
+                            <strong>影响权重：</strong>25%（实时微调）<br>
+                            <strong>查询时机：</strong>用户询问时精确查询<br>
+                            <strong>表现形式：</strong>当日细微情绪变化
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">运势-性格映射</div>
+                        <div class="factor-desc">
+                            <strong>顺运：</strong>开朗、主动、乐观、冒险<br>
+                            <strong>平运：</strong>平和、稳健、持中、保守<br>
+                            <strong>逆运：</strong>内敛、谨慎、敏感、防御<br>
+                            <strong>转换期：</strong>情绪波动、行为不稳定
+                        </div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <strong>运势共振效应：</strong><br><br>
+                    当Agent与用户运势同步时（同为顺运或同为逆运），产生<strong>运势共振</strong>：<br><br>
+                    共振系数 = 1 + 0.3 × (Agent运势分 × 用户运势分)<br><br>
+                    • 同顺运：共鸣感增强，话题投机<br>
+                    • 同逆运：相互慰藉，同病相怜<br>
+                    • 一顺一逆：Agent调整表达方式，给予支持
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🗣️ 个性化语气生成</h3>
+                <p>不是直接让用户选择，而是从提供的数据中<strong>综合判断</strong>：</p>
+                
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-number">1</div>
+                        <div class="flow-title">聊天记录分析</div>
+                        <div class="flow-desc">提取用词习惯</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">2</div>
+                        <div class="flow-title">环境信息补充</div>
+                        <div class="flow-desc">地域/职业/年代</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">3</div>
+                        <div class="flow-title">综合判断</div>
+                        <div class="flow-desc">生成语气画像</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-number">4</div>
+                        <div class="flow-title">数据不足确认</div>
+                        <div class="flow-desc">用户补充选择</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <strong>语气特征提取维度：</strong><br><br>
+                    • <strong>方言特征</strong>：方言词汇、语法结构、语气词<br>
+                    • <strong>时代印记</strong>：流行语、表达方式、价值观<br>
+                    • <strong>职业语言</strong>：行业术语、专业表达、思维模式<br>
+                    • <strong>地域文化</strong>：地方习俗、文化背景、性格特征<br>
+                    • <strong>个人习惯</strong>：口头禅、表情符号使用、句式偏好
+                </div>
+
+                <p><strong>判断逻辑：</strong></p>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li><strong>数据充足</strong>（聊天记录>1000条）：自动分析，无需用户干预</li>
+                    <li><strong>数据中等</strong>（100-1000条）：分析+关键特征用户确认</li>
+                    <li><strong>数据不足</strong>（<100条）：提供选项让用户选择主要特征</li>
+                </ul>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🧠 核心能力架构</h3>
+                
+                <div class="factor-grid">
+                    <div class="factor-item">
+                        <div class="factor-name">规划能力</div>
+                        <div class="factor-desc">
+                            <strong>长程规划：</strong>基于大运的人生阶段规划<br>
+                            <strong>中程规划：</strong>月运驱动的月度目标<br>
+                            <strong>短程规划：</strong>日运影响的当日建议<br>
+                            <strong>动态调整：</strong>运势变化时自动调整
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">记忆能力</div>
+                        <div class="factor-desc">
+                            <strong>长期记忆：</strong>天地人三才基础数据<br>
+                            <strong>中期记忆：</strong>重要事件、约定、偏好<br>
+                            <strong>短期记忆：</strong>当前对话上下文<br>
+                            <strong>工作记忆：</strong>实时运势状态
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">工具调用</div>
+                        <div class="factor-desc">
+                            <strong>命理工具：</strong>排盘API、运势查询<br>
+                            <strong>记忆工具：</strong>MCP接口读写<br>
+                            <strong>知识工具：</strong>三层知识库检索<br>
+                            <strong>外部工具：</strong>日历、提醒等
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">反思能力</div>
+                        <div class="factor-desc">
+                            <strong>对话反思：</strong>回顾对话质量<br>
+                            <strong>策略调整：</strong>根据反馈优化<br>
+                            <strong>人设校准：</strong>保持性格一致性<br>
+                            <strong>运势适配：</strong>验证运势表达准确
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 前后端架构 -->
+    <section id="architecture">
+        <div class="container">
+            <h2 class="section-title">前后端架构与数据模型</h2>
+            <p class="section-subtitle">系统架构设计与核心数据模型定义</p>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🏗️ 系统架构概览</h3>
+                
+                <div class="formula-box">
+                    <strong>整体架构：前后端分离 + 微服务化</strong><br><br>
+                    ┌─────────────────────────────────────────────────────────┐<br>
+                    │                      前端层 (Frontend)                    │<br>
+                    │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐    │<br>
+                    │  │ 用户端  │  │ 管理端  │  │ 命理师端│  │ 数据端  │    │<br>
+                    │  │ (H5/APP)│  │ (Web)   │  │ (Web)   │  │ (Web)   │    │<br>
+                    │  └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘    │<br>
+                    └───────┼────────────┼────────────┼────────────┼─────────┘<br>
+                            │            │            │            │<br>
+                            └────────────┴──────┬─────┴────────────┘<br>
+                                                │<br>
+                    ┌───────────────────────────┴───────────────────────────┐<br>
+                    │                   API网关层 (Gateway)                   │<br>
+                    │         认证鉴权 │ 限流熔断 │ 路由转发 │ 日志监控        │<br>
+                    └───────────────────────────┬───────────────────────────┘<br>
+                                                │<br>
+                    ┌───────────────────────────┴───────────────────────────┐<br>
+                    │                   服务层 (Services)                     │<br>
+                    │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐  │<br>
+                    │  │用户服务  │ │命理服务  │ │对话服务  │ │知识服务  │  │<br>
+                    │  └──────────┘ └──────────┘ └──────────┘ └──────────┘  │<br>
+                    │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐  │<br>
+                    │  │运势服务  │ │记忆服务  │ │合盘服务  │ │通知服务  │  │<br>
+                    │  └──────────┘ └──────────┘ └──────────┘ └──────────┘  │<br>
+                    └───────────────────────────┬───────────────────────────┘<br>
+                                                │<br>
+                    ┌───────────────────────────┴───────────────────────────┐<br>
+                    │                   数据层 (Data Layer)                   │<br>
+                    │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐  │<br>
+                    │  │MySQL     │ │Redis     │ │Milvus    │ │ES        │  │<br>
+                    │  │(关系数据)│ │(缓存)    │ │(向量库)  │ │(搜索引擎)│  │<br>
+                    │  └──────────┘ └──────────┘ └──────────┘ └──────────┘  │<br>
+                    └───────────────────────────────────────────────────────┘
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">💾 核心数据模型</h3>
+                
+                <div class="formula-box">
+                    <strong>用户表 (t_user)</strong><br><br>
+                    user_id (PK) | 用户唯一标识<br>
+                    phone | 手机号<br>
+                    nickname | 昵称<br>
+                    avatar | 头像URL<br>
+                    created_at | 创建时间<br>
+                    updated_at | 更新时间<br>
+                    status | 状态(正常/禁用)
+                </div>
+
+                <div class="formula-box">
+                    <strong>灵魂画像表 (t_soul_profile) - 天层</strong><br><br>
+                    profile_id (PK) | 画像ID<br>
+                    user_id (FK) | 所属用户<br>
+                    bazi_year/month/day/hour | 八字四柱<br>
+                    ziwei_main_star | 紫微主星<br>
+                    ziwei_life_palace | 命宫位置<br>
+                    western_sun/moon/rising | 日月升星座<br>
+                    family_karma_score | 家族业力系数<br>
+                    personality_vector | 性格向量(JSON)<br>
+                    created_at | 创建时间
+                </div>
+
+                <div class="formula-box">
+                    <strong>运势状态表 (t_fortune_state) - 动态</strong><br><br>
+                    state_id (PK) | 状态ID<br>
+                    profile_id (FK) | 所属画像<br>
+                    dayun_period | 当前大运<br>
+                    dayun_score | 大运评分(-1~1)<br>
+                    month_fortune | 月运状态<br>
+                    month_score | 月运评分(-1~1)<br>
+                    day_fortune | 日运状态<br>
+                    day_score | 日运评分(-1~1)<br>
+                    updated_at | 更新时间
+                </div>
+
+                <div class="formula-box">
+                    <strong>八字合盘表 (t_bazi_match) - 预计算</strong><br><br>
+                    match_id (PK) | 合盘ID<br>
+                    user_a_id | 用户A<br>
+                    user_b_id | 用户B<br>
+                    match_score | 合盘总分(0-100)<br>
+                    ri_gan_score | 日干相合度<br>
+                    wuxing_score | 五行互补度<br>
+                    shishen_score | 十神互助度<br>
+                    dayun_sync_score | 大运同步度<br>
+                    match_level | 合盘等级<br>
+                    interaction_strategy | 交互策略建议<br>
+                    calculated_at | 计算时间<br>
+                    expire_at | 过期时间(大运变化时更新)
+                </div>
+
+                <div class="formula-box">
+                    <strong>记忆表 (t_memory) - MCP接口</strong><br><br>
+                    memory_id (PK) | 记忆ID<br>
+                    profile_id (FK) | 所属画像<br>
+                    memory_type | 类型(长期/中期/短期)<br>
+                    memory_key | 记忆键<br>
+                    memory_content | 记忆内容<br>
+                    importance_score | 重要度评分<br>
+                    vector_embedding | 向量表示<br>
+                    created_at | 创建时间<br>
+                    accessed_at | 最后访问时间
+                </div>
+
+                <div class="formula-box">
+                    <strong>对话记录表 (t_conversation)</strong><br><br>
+                    conv_id (PK) | 对话ID<br>
+                    user_id (FK) | 用户ID<br>
+                    profile_id (FK) | 灵魂画像ID<br>
+                    session_id | 会话ID<br>
+                    message_role | 角色(user/assistant)<br>
+                    message_content | 消息内容<br>
+                    intent_type | 意图类型<br>
+                    fortune_state_at | 当时运势状态<br>
+                    created_at | 创建时间
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">🔌 MCP (Model Context Protocol) 接口定义</h3>
+                
+                <div class="formula-box">
+                    <strong>记忆读取接口</strong><br><br>
+                    read_longterm(profile_id, key) → {value, timestamp}<br>
+                    read_midterm(profile_id, key) → {value, timestamp}<br>
+                    read_shortterm(session_id) → [messages]<br>
+                    read_working(profile_id) → fortune_state<br><br>
+                    
+                    <strong>记忆写入接口</strong><br><br>
+                    write_memory(type, profile_id, key, value, importance)<br>
+                    update_fortune(profile_id, fortune_type, state)<br>
+                    append_conversation(session_id, message)<br><br>
+                    
+                    <strong>知识检索接口</strong><br><br>
+                    query_knowledge(layer, query, top_k) → [results]<br>
+                    • layer: "tian"/"di"/"ren"/"all"<br>
+                    • query: 查询文本<br>
+                    • top_k: 返回结果数
+                </div>
+            </div>
+
+            <div class="algorithm-card fade-in">
+                <h3 class="algorithm-title">⚡ 性能与扩展设计</h3>
+                
+                <div class="factor-grid">
+                    <div class="factor-item">
+                        <div class="factor-name">缓存策略</div>
+                        <div class="factor-desc">
+                            • 运势状态：Redis缓存，日运TTL=1天<br>
+                            • 八字合盘：长期缓存，大运变化时更新<br>
+                            • 热点数据：本地Caffeine缓存<br>
+                            • 对话上下文：Session级缓存
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">数据库优化</div>
+                        <div class="factor-desc">
+                            • 用户表：phone索引<br>
+                            • 画像表：user_id索引<br>
+                            • 合盘表：user_a_id + user_b_id联合索引<br>
+                            • 记忆表：profile_id + type索引
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">扩展性设计</div>
+                        <div class="factor-desc">
+                            • 服务无状态化，支持水平扩展<br>
+                            • 数据库读写分离<br>
+                            • 消息队列削峰填谷<br>
+                            • 容器化部署，K8s编排
+                        </div>
+                    </div>
+                    <div class="factor-item">
+                        <div class="factor-name">安全设计</div>
+                        <div class="factor-desc">
+                            • 敏感数据加密存储<br>
+                            • API接口鉴权(JWT)<br>
+                            • 请求限流防刷<br>
+                            • 操作日志审计
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <h2 class="footer-title">灵魂复刻 AI 陪伴智能体</h2>
+        <p class="copyright">© 2025 灵魂复刻AI陪伴智能体项目 | 技术深度解析</p>
+    </footer>
+
+    <script>
+        // 滚动动画
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // 平滑滚动 - 只处理页面内锚点
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                // 只处理页面内锚点（以#开头且不是纯#）
+                if (href && href.startsWith('#') && href.length > 1) {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+                // 如果是 # 或外部链接，不做处理，让默认行为执行
+            });
+        });
+
+        // 核心技术下拉导航
+        const techNavTrigger = document.getElementById('tech-nav-trigger');
+        const techMegaNav = document.getElementById('tech-mega-nav');
+        const megaNavClose = document.getElementById('mega-nav-close');
+        if (techNavTrigger && techMegaNav) {
+            techNavTrigger.addEventListener('click', function(e) {
+                e.preventDefault();
+                techMegaNav.classList.toggle('active');
+            });
+            if (megaNavClose) {
+                megaNavClose.addEventListener('click', function() {
+                    techMegaNav.classList.remove('active');
+                });
+            }
+            document.addEventListener('click', function(e) {
+                if (!techMegaNav.contains(e.target) && !techNavTrigger.contains(e.target)) {
+                    techMegaNav.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

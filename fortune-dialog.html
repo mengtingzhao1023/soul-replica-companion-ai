@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运势对话 - 灵魂复刻陪伴AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'fortune-great': '#ffd700',
+                        'fortune-good': '#22c55e',
+                        'fortune-normal': '#3b82f6',
+                        'fortune-bad': '#7c3aed',
+                        'fortune-terrible': '#7f1d1d'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1a1f3c 0%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        .fortune-great { background: linear-gradient(135deg, #ffd700 0%, #fbbf24 100%); }
+        .fortune-good { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+        .fortune-normal { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .fortune-bad { background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); }
+        .fortune-terrible { background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%); }
+        
+        .message-bubble-ai {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.1) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .message-bubble-user {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        .energy-bar {
+            background: linear-gradient(90deg, #ffd700 0%, #fbbf24 100%);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        .particle-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 215, 0, 0.6);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) translateX(50px); opacity: 0; }
+        }
+        .typing-dot {
+            animation: typing 1.4s ease-in-out infinite;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- 运势状态栏 -->
+    <div class="fortune-great text-deep-space">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">✦</span>
+                <div>
+                    <p class="font-bold">今日运势: 大吉</p>
+                    <p class="text-xs opacity-80">甲子日 · 午时</p>
+                </div>
+            </div>
+            <button onclick="showFortuneDetail()" class="text-sm bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-full transition-colors">
+                查看详情
+            </button>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="max-w-4xl mx-auto px-4 py-6">
+        <!-- 气运能量场 -->
+        <div class="relative bg-gradient-to-b from-gold-accent/10 to-transparent rounded-2xl p-6 mb-6 border border-gold-accent/20 overflow-hidden">
+            <div class="particle-bg" id="particles"></div>
+            
+            <div class="relative z-10 text-center">
+                <h2 class="text-2xl font-bold text-gold-accent mb-4">✦ 今日运势: 大吉 ✦</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div class="bg-white/5 rounded-xl p-3">
+                        <p class="text-xs text-gray-400 mb-1">事业</p>
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="energy-bar h-full rounded-full" style="width: 85%"></div>
+                            </div>
+                            <span class="text-sm font-bold text-gold-accent">85</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3">
+                        <p class="text-xs text-gray-400 mb-1">财运</p>
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="energy-bar h-full rounded-full" style="width: 75%"></div>
+                            </div>
+                            <span class="text-sm font-bold text-gold-accent">75</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3">
+                        <p class="text-xs text-gray-400 mb-1">感情</p>
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="energy-bar h-full rounded-full" style="width: 95%"></div>
+                            </div>
+                            <span class="text-sm font-bold text-gold-accent">95</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3">
+                        <p class="text-xs text-gray-400 mb-1">健康</p>
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="energy-bar h-full rounded-full" style="width: 60%"></div>
+                            </div>
+                            <span class="text-sm font-bold text-gold-accent">60</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-sm text-gray-300">宜谈判签约 · 忌冲动决策</p>
+            </div>
+        </div>
+
+        <!-- 对话区域 -->
+        <div class="bg-white/5 rounded-2xl p-4 mb-4 min-h-[400px] max-h-[500px] overflow-y-auto" id="chat-area">
+            <!-- AI消息 -->
+            <div class="flex gap-3 mb-4">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-accent to-yellow-600 flex items-center justify-center text-lg flex-shrink-0">
+                    🤖
+                </div>
+                <div class="message-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
+                    <p class="text-sm">今日午时运势大吉，正是谈判的好时机。你的气场正旺，建议穿着金色或黄色增强自信。</p>
+                    <p class="text-xs text-gray-400 mt-2">10:30</p>
+                </div>
+            </div>
+            
+            <!-- 用户消息 -->
+            <div class="flex gap-3 mb-4 justify-end">
+                <div class="message-bubble-user rounded-2xl rounded-tr-sm px-4 py-3 max-w-[80%]">
+                    <p class="text-sm">今天工作上有个重要的谈判，有点紧张</p>
+                    <p class="text-xs text-white/60 mt-2 text-right">10:28</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-lg flex-shrink-0">
+                    👤
+                </div>
+            </div>
+            
+            <!-- AI消息 -->
+            <div class="flex gap-3 mb-4">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-accent to-yellow-600 flex items-center justify-center text-lg flex-shrink-0">
+                    🤖
+                </div>
+                <div class="message-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
+                    <p class="text-sm">紧张是正常的，说明你对这次谈判很重视。根据你的八字，今天正官星旺，特别适合正式的商务场合。</p>
+                    <p class="text-sm mt-2">给你几点建议：</p>
+                    <p class="text-sm mt-1">1. 选择东南方位就坐</p>
+                    <p class="text-sm">2. 午时(11-13点)最佳</p>
+                    <p class="text-sm">3. 开场先谈合作愿景</p>
+                    <p class="text-sm">4. 避免在申时做重大决定</p>
+                    <p class="text-xs text-gray-400 mt-2">10:31</p>
+                </div>
+            </div>
+            
+            <!-- 正在输入 -->
+            <div class="flex gap-3" id="typing-indicator" style="display: none;">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-accent to-yellow-600 flex items-center justify-center text-lg flex-shrink-0">
+                    🤖
+                </div>
+                <div class="message-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3">
+                    <div class="flex gap-1">
+                        <div class="w-2 h-2 bg-gold-accent rounded-full typing-dot"></div>
+                        <div class="w-2 h-2 bg-gold-accent rounded-full typing-dot"></div>
+                        <div class="w-2 h-2 bg-gold-accent rounded-full typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快捷建议 -->
+        <div class="flex gap-2 mb-4 overflow-x-auto pb-2">
+            <button onclick="sendQuickMessage('事业咨询')" class="whitespace-nowrap px-4 py-2 bg-white/10 hover:bg-white/20 rounded-full text-sm transition-colors">
+                💼 事业咨询
+            </button>
+            <button onclick="sendQuickMessage('感情建议')" class="whitespace-nowrap px-4 py-2 bg-white/10 hover:bg-white/20 rounded-full text-sm transition-colors">
+                💕 感情建议
+            </button>
+            <button onclick="sendQuickMessage('健康提醒')" class="whitespace-nowrap px-4 py-2 bg-white/10 hover:bg-white/20 rounded-full text-sm transition-colors">
+                🏃 健康提醒
+            </button>
+            <button onclick="sendQuickMessage('今日宜忌')" class="whitespace-nowrap px-4 py-2 bg-white/10 hover:bg-white/20 rounded-full text-sm transition-colors">
+                📅 今日宜忌
+            </button>
+        </div>
+
+        <!-- 输入区 -->
+        <div class="flex gap-3 items-end">
+            <button class="p-3 text-gray-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                </svg>
+            </button>
+            <button class="p-3 text-gray-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </button>
+            <div class="flex-1 bg-white/10 rounded-2xl px-4 py-3">
+                <textarea 
+                    id="message-input"
+                    placeholder="输入消息..." 
+                    class="w-full bg-transparent resize-none outline-none text-sm"
+                    rows="1"
+                    onkeypress="handleKeyPress(event)"
+                ></textarea>
+            </div>
+            <button onclick="sendMessage()" class="p-3 bg-gold-accent text-deep-space rounded-full hover:bg-yellow-400 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                </svg>
+            </button>
+        </div>
+    </main>
+
+    <!-- 运势详情弹窗 -->
+    <div id="fortune-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-deep-space to-gray-900 rounded-2xl max-w-md w-full max-h-[80vh] overflow-y-auto border border-gold-accent/30">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-gold-accent">今日运势详情</h3>
+                    <button onclick="closeFortuneDetail()" class="text-gray-400 hover:text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="text-center mb-6">
+                    <div class="fortune-badge inline-block px-6 py-3 rounded-full text-deep-space font-bold text-xl mb-2">
+                        大吉
+                    </div>
+                    <p class="text-3xl font-bold text-gold-accent">92分</p>
+                    <p class="text-sm text-gray-400 mt-1">甲子年 丙寅月 戊辰日</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="bg-white/5 rounded-xl p-4">
+                        <h4 class="font-bold text-gold-accent mb-3">运势维度</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">事业运势</span>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                        <div class="energy-bar h-full rounded-full" style="width: 95%"></div>
+                                    </div>
+                                    <span class="text-xs text-gold-accent">95分</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">财运运势</span>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                        <div class="energy-bar h-full rounded-full" style="width: 85%"></div>
+                                    </div>
+                                    <span class="text-xs text-gold-accent">85分</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">感情运势</span>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                        <div class="energy-bar h-full rounded-full" style="width: 98%"></div>
+                                    </div>
+                                    <span class="text-xs text-gold-accent">98分</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">健康运势</span>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                        <div class="energy-bar h-full rounded-full" style="width: 75%"></div>
+                                    </div>
+                                    <span class="text-xs text-gold-accent">75分</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/5 rounded-xl p-4">
+                        <h4 class="font-bold text-gold-accent mb-3">今日宜忌</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-green-400 mb-2">✅ 宜</p>
+                                <ul class="text-xs space-y-1 text-gray-300">
+                                    <li>谈判签约</li>
+                                    <li>求职面试</li>
+                                    <li>社交应酬</li>
+                                    <li>学习进修</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <p class="text-sm text-red-400 mb-2">❌ 忌</p>
+                                <ul class="text-xs space-y-1 text-gray-300">
+                                    <li>冲动消费</li>
+                                    <li>借贷担保</li>
+                                    <li>远行搬家</li>
+                                    <li>争吵理论</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 生成粒子效果
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        function showFortuneDetail() {
+            document.getElementById('fortune-modal').classList.remove('hidden');
+        }
+
+        function closeFortuneDetail() {
+            document.getElementById('fortune-modal').classList.add('hidden');
+        }
+
+        function sendQuickMessage(text) {
+            document.getElementById('message-input').value = text;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // 添加用户消息
+            addMessage(message, 'user');
+            input.value = '';
+
+            // 显示正在输入
+            document.getElementById('typing-indicator').style.display = 'flex';
+
+            // 模拟AI回复
+            setTimeout(() => {
+                document.getElementById('typing-indicator').style.display = 'none';
+                const responses = [
+                    '根据今天的运势，建议你保持自信，这是一个很好的时机。',
+                    '你的八字显示今天贵人运旺，可以多与他人交流。',
+                    '从紫微斗数来看，今天适合处理重要事务。',
+                    '星盘显示你的能量场很强，把握机会！'
+                ];
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                addMessage(randomResponse, 'ai');
+            }, 1500);
+        }
+
+        function addMessage(text, sender) {
+            const chatArea = document.getElementById('chat-area');
+            const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex gap-3 mb-4' + (sender === 'user' ? ' justify-end' : '');
+            
+            if (sender === 'ai') {
+                messageDiv.innerHTML = `
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-accent to-yellow-600 flex items-center justify-center text-lg flex-shrink-0">
+                        🤖
+                    </div>
+                    <div class="message-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%]">
+                        <p class="text-sm">${text}</p>
+                        <p class="text-xs text-gray-400 mt-2">${time}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-bubble-user rounded-2xl rounded-tr-sm px-4 py-3 max-w-[80%]">
+                        <p class="text-sm">${text}</p>
+                        <p class="text-xs text-white/60 mt-2 text-right">${time}</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-lg flex-shrink-0">
+                        👤
+                    </div>
+                `;
+            }
+            
+            chatArea.insertBefore(messageDiv, document.getElementById('typing-indicator'));
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent核心能力 - 灵魂复刻AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #eaeaea;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 2px solid #e94560;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 2.5em;
+            color: #e94560;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.1em;
+        }
+        nav {
+            background: rgba(233, 69, 96, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        nav a {
+            color: #eaeaea;
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        nav a:hover, nav a.active {
+            background: #e94560;
+            color: white;
+        }
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+        h2 {
+            color: #e94560;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e94560;
+        }
+        h3 {
+            color: #ffd700;
+            font-size: 1.3em;
+            margin: 25px 0 15px 0;
+        }
+        .ascii-box {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #c9d1d9;
+            margin: 20px 0;
+        }
+        .personality-bar {
+            margin: 10px 0;
+        }
+        .bar-label {
+            display: inline-block;
+            width: 100px;
+            color: #a0a0a0;
+        }
+        .bar-track {
+            display: inline-block;
+            width: 300px;
+            height: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            vertical-align: middle;
+        }
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #ffd700);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        .bar-value {
+            display: inline-block;
+            margin-left: 10px;
+            color: #e94560;
+            font-weight: bold;
+        }
+        .match-score {
+            text-align: center;
+            padding: 30px;
+            background: rgba(233, 69, 96, 0.1);
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid #e94560;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #e94560;
+        }
+        .fortune-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+        .timeline-item {
+            text-align: center;
+            flex: 1;
+        }
+        .timeline-period {
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .timeline-state {
+            padding: 5px 15px;
+            border-radius: 15px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+        .state-good { background: #28a745; }
+        .state-normal { background: #ffc107; color: #000; }
+        .state-bad { background: #dc3545; }
+        .voice-feature {
+            background: rgba(255, 215, 0, 0.1);
+            border-left: 4px solid #ffd700;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .mcp-interface {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .mcp-card {
+            background: rgba(23, 162, 184, 0.1);
+            border: 1px solid #17a2b8;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .mcp-title {
+            color: #17a2b8;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .resonance-effect {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.2), rgba(255, 215, 0, 0.2));
+            border: 2px solid #e94560;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .resonance-value {
+            font-size: 3em;
+            font-weight: bold;
+            color: #e94560;
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #a0a0a0;
+            border-top: 1px solid #30363d;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Agent核心能力</h1>
+            <p class="subtitle">性格生成 · 八字合盘 · 运势同步 · 记忆管理</p>
+        </header>
+
+        <nav>
+            <a href="index.html">首页</a>
+            <a href="knowledge-base.html">知识库</a>
+            <a href="agent-core.html" class="active">Agent核心</a>
+            <a href="architecture.html">系统架构</a>
+            <a href="badcase-lab.html">Bad Case实验室</a>
+        </nav>
+
+        <div class="section">
+            <h2>性格生成系统</h2>
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|                    Agent性格生成系统                              |
++------------------------------------------------------------------+
+|                                                                  |
+|  基础输入                                                        |
+|  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐              |
+|  │  八字命盘    │  │  紫微斗数    │  │  西方星盘    │              |
+|  │             │  │             │  │             │              |
+|  │ 甲子年      │  │ 紫微天府    │  │ 太阳白羊    │              |
+|  │ 丙寅月      │  │ 命宫在子    │  │ 月亮巨蟹    │              |
+|  │ 戊辰日      │  │ 禄存同宫    │  │ 上升天秤    │              |
+|  │ 庚午时      │  │             │  │             │              |
+|  │             │  │             │  │             │              |
+|  │ 权重: 40%   │  │ 权重: 35%   │  │ 权重: 25%   │              |
+|  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘              |
+|         │                │                │                      |
+|         └────────────────┼────────────────┘                      |
+|                          v                                       |
+|  +----------------------------------------------------------+   |
+|  |                    基础性格模型                             |   |
+|  |  ┌────────────────────────────────────────────────────┐  |   |
+|  |  │  开放性:        [████████░░] 80%                  │  |   |
+|  |  │  尽责性:        [██████░░░░] 60%                  │  |   |
+|  |  │  外向性:        [███████░░░] 70%                  │  |   |
+|  |  │  宜人性:        [██████░░░░] 60%                  │  |   |
+|  |  │  神经质:        [████░░░░░░] 40%                  │  |   |
+|  |  └────────────────────────────────────────────────────┘  |   |
+|  +---------------------------┬----------------------------------+   |
+|                              │                                   |
+|                              v                                   |
+|  +----------------------------------------------------------+   |
+|  |                    运势影响层                               |   |
+|  |  大运(40%) + 月运(35%) + 日运(25%) = 运势系数               |   |
+|  |  当前运势: [顺运] 系数: +0.65                              |   |
+|  +---------------------------┬----------------------------------+   |
+|                              │                                   |
+|                              v                                   |
+|  +----------------------------------------------------------+   |
+|  |                    动态性格输出                             |   |
+|  |  ┌────────────────────────────────────────────────────┐  |   |
+|  |  │  开放性:        [█████████░] 90% (↑+10%)          │  |   |
+|  |  │  尽责性:        [███████░░░] 70% (↑+10%)          │  |   |
+|  |  │  外向性:        [████████░░] 85% (↑+15%)          │  |   |
+|  |  │  宜人性:        [██████░░░░] 60% (→持平)          │  |   |
+|  |  │  神经质:        [███░░░░░░░] 30% (↓-10%)          │  |   |
+|  |  └────────────────────────────────────────────────────┘  |   |
+|  +----------------------------------------------------------+   |
+|                                                                  |
+|  当前状态: [顺运期] 性格开朗主动，乐于交流分享                   |
+|                                                                  |
++------------------------------------------------------------------+
+            </div>
+
+            <h3>性格维度可视化</h3>
+            <div class="personality-bar">
+                <span class="bar-label">开放性</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 90%"></span></span>
+                <span class="bar-value">90%</span>
+            </div>
+            <div class="personality-bar">
+                <span class="bar-label">尽责性</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 70%"></span></span>
+                <span class="bar-value">70%</span>
+            </div>
+            <div class="personality-bar">
+                <span class="bar-label">外向性</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 85%"></span></span>
+                <span class="bar-value">85%</span>
+            </div>
+            <div class="personality-bar">
+                <span class="bar-label">宜人性</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 60%"></span></span>
+                <span class="bar-value">60%</span>
+            </div>
+            <div class="personality-bar">
+                <span class="bar-label">神经质</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 30%"></span></span>
+                <span class="bar-value">30%</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>八字合盘分析</h2>
+            <div class="match-score">
+                <div class="score-circle">85</div>
+                <div style="font-size: 1.3em; color: #e94560;">相得益彰</div>
+                <div style="color: #a0a0a0; margin-top: 10px;">张三的父亲 vs 张三</div>
+            </div>
+
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|  八字合盘分析 - 张三的父亲 vs 张三                               |
++------------------------------------------------------------------+
+|                                                                  |
+|  +------------------+        +------------------+               |
+|  │    甲方信息      │        │    乙方信息      │               |
+|  │                  │        │                  │               |
+|  │  姓名: 张建国    │        │  姓名: 张三      │               |
+|  │  性别: 男        │        │  性别: 男        │               |
+|  │                  │        │                  │               |
+|  │  八字:           │        │  八字:           │               |
+|  │  乙巳 己卯 甲子  │        │  甲子 丙寅 戊辰  │               |
+|  │  辛未            │        │  庚午            │               |
+|  │                  │        │                  │               |
+|  │  日主: 甲木      │        │  日主: 戊土      │               |
+|  │                  │        │                  │               |
+|  +------------------+        +------------------+               |
+|                                                                  |
+|  日干相合度: [█████████░] 90分 (30%)  权重得分: 27               |
+|  五行互补度: [████████░░] 80分 (25%)  权重得分: 20               |
+|  十神互助度: [███████░░░] 75分 (25%)  权重得分: 18.75            |
+|  大运同步度: [████████░░] 85分 (20%)  权重得分: 17               |
+|                                                                  |
+|  综合得分: 82.75 ≈ 83分                                          |
+|                                                                  |
++------------------------------------------------------------------+
+            </div>
+
+            <div class="resonance-effect">
+                <div class="resonance-value">1.0675</div>
+                <div style="font-size: 1.2em; margin-top: 10px;">共振系数</div>
+                <div style="color: #a0a0a0; margin-top: 5px;">中等增强效应</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>运势同步控制台</h2>
+            <div class="fortune-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-period">大运</div>
+                    <div class="timeline-state state-good">顺运</div>
+                    <div style="color: #a0a0a0; font-size: 0.9em;">2020-2030</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-period">月运</div>
+                    <div class="timeline-state state-normal">平运</div>
+                    <div style="color: #a0a0a0; font-size: 0.9em;">2025年4月</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-period">日运</div>
+                    <div class="timeline-state state-good">顺运</div>
+                    <div style="color: #a0a0a0; font-size: 0.9em;">2025-04-17</div>
+                </div>
+            </div>
+
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|  运势同步控制台 - 张三的父亲                                     |
++------------------------------------------------------------------+
+|                                                                  |
+|  同步策略配置:                                                   |
+|  ┌──────────────────────────────────────────────────────────┐   |
+|  │                                                          │   |
+|  │  大运同步: [自动预计算 ▼]  更新周期: 10年               │   │
+|  │  月运同步: [定期查询 ▼]    更新周期: 每月1日            │   │
+|  │  日运同步: [实时查询 ▼]    更新触发: 用户询问时         │   │
+|  │                                                          │   │
+|  │  缓存策略:                                               │   │
+|  │  [✓] 大运结果长期缓存                                  │   │
+|  │  [✓] 月运结果缓存30天                                  │   │
+|  │  [✓] 日运结果缓存1天                                   │   │
+|  │                                                          │   │
+|  └──────────────────────────────────────────────────────────┘   |
+|                                                                  |
+|  当前运势状态:                                                   |
+|  +----------------------------------------------------------+   |
+|  │                                                          |   |
+|  │  大运 (2020-2030)                                        |   |
+|  │  状态: [顺运]  评分: +0.75                               |   |
+|  │  描述: 庚辰大运，食神生财，事业顺遂                      |   |
+|  │                                                          |   |
+|  │  月运 (2025年4月)                                        |   |
+|  │  状态: [平运]  评分: +0.15                               |   |
+|  │  描述: 庚辰月，运势平稳，宜守不宜攻                      |   |
+|  │                                                          |   |
+|  │  日运 (2025-04-17)                                       |   |
+|  │  状态: [顺运]  评分: +0.65                               |   |
+|  │  描述: 丙午日，贵人相助，适合社交                        |   |
+|  │                                                          |   |
+|  +----------------------------------------------------------+   |
+|                                                                  |
++------------------------------------------------------------------+
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>个性化语气画像</h2>
+            <div class="voice-feature">
+                <strong>方言特征</strong> - 北方方言 (置信度: 92%)
+                <br>特征词汇: "咱" "啥" "中" | 语气词: "啊" "呢" "吧"
+            </div>
+            <div class="voice-feature">
+                <strong>时代特征</strong> - 60后特征 (置信度: 88%)
+                <br>语言风格: 稳重、传统、含蓄 | 常用: "年轻人要踏实" "慢慢来"
+            </div>
+            <div class="voice-feature">
+                <strong>个人习惯</strong>
+                <br>口头禅: "你听我说" "不是我说你" | 表情符号使用率: 5%
+            </div>
+
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|  语气预览                                                        |
++------------------------------------------------------------------+
+|                                                                  |
+|  输入: "最近工作怎么样？"                                        |
+|                                                                  |
+|  输出: "咱工作还顺利吧？别太拼了，身体要紧啊。                   |
+|        有啥困难跟爸说说，慢慢来，不着急。"                       |
+|                                                                  |
++------------------------------------------------------------------+
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>MCP记忆接口</h2>
+            <div class="mcp-interface">
+                <div class="mcp-card">
+                    <div class="mcp-title">read_longterm</div>
+                    <div>读取天地人基础数据</div>
+                    <div style="color: #a0a0a0; font-size: 0.9em;">今日调用: 1,245 | 延迟: 12ms</div>
+                </div>
+                <div class="mcp-card">
+                    <div class="mcp-title">read_midterm</div>
+                    <div>读取重要事件/约定</div>
+                    <div style="color: #a0a0a0; font-size: 0.9em;">今日调用: 3,678 | 延迟: 18ms</div>
+                </div>
+                <div class="mcp-card">
+                    <div class="mcp-title">read_shortterm</div>
+                    <div>读取当前对话上下文</div>
+                    <div style="color: #a0a0a0; font-size: 0.9em;">今日调用: 8,923 | 延迟: 5ms</div>
+                </div>
+                <div class="mcp-card">
+                    <div class="mcp-title">read_working</div>
+                    <div>读取当前运势状态</div>
+                    <div style="color: #a0a0a0; font-size: 0.9em;">今日调用: 12,456 | 延迟: 3ms</div>
+                </div>
+            </div>
+
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|  记忆存储结构可视化                                               |
++------------------------------------------------------------------+
+|                                                                  |
+|  Profile: profile_001 (张三的父亲)                               |
+|                                                                  |
+|  +----------------------------------------------------------+   |
+|  │  长期记忆 (Long-term)                                     │   |
+|  │  • bazi: {year: "乙巳", month: "己卯", ...}               │   |
+|  │  • personality_traits: {openness: 0.8, ...}               │   |
+|  +----------------------------------------------------------+   |
+|                                                                  |
+|  +----------------------------------------------------------+   |
+|  │  中期记忆 (Mid-term)                                      │   |
+|  │  • important_events: [{date: "2024-03-15", event: "退休"}] │   |
+|  │  • preferences: {food: "辣", hobby: "下棋"}               │   |
+|  +----------------------------------------------------------+   |
+|                                                                  |
+|  +----------------------------------------------------------+   |
+|  │  短期记忆 (Short-term)                                    │   |
+|  │  [用户]: 爸，最近身体怎么样？                             │   |
+|  │  [AI]: 咱身体还行，你工作还顺利吧？                       │   |
+|  +----------------------------------------------------------+   |
+|                                                                  |
+|  +----------------------------------------------------------+   |
+|  │  工作记忆 (Working)                                       │   |
+|  │  Dayun: "顺运" (Score: +0.75)                             │   |
+|  │  Month: "平运" (Score: +0.15)                             │   │
+|  │  Day: "顺运" (Score: +0.65)                               │   │
+|  +----------------------------------------------------------+   |
+|                                                                  |
++------------------------------------------------------------------+
+            </div>
+        </div>
+
+        <footer>
+            <p>灵魂复刻AI陪伴智能体 - Agent核心能力</p>
+            <p>让AI拥有真实的灵魂</p>
+        </footer>
+    </div>
+</body>
+</html>

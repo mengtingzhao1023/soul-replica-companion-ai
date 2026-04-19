@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库系统 - 灵魂复刻AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #eaeaea;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 2px solid #e94560;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 2.5em;
+            color: #e94560;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.1em;
+        }
+        nav {
+            background: rgba(233, 69, 96, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        nav a {
+            color: #eaeaea;
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        nav a:hover, nav a.active {
+            background: #e94560;
+            color: white;
+        }
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+        h2 {
+            color: #e94560;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e94560;
+        }
+        h3 {
+            color: #ffd700;
+            font-size: 1.3em;
+            margin: 25px 0 15px 0;
+        }
+        .ascii-box {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #c9d1d9;
+            margin: 20px 0;
+        }
+        .layer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .layer-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        .layer-tian { border-color: #ffd700; }
+        .layer-di { border-color: #17a2b8; }
+        .layer-ren { border-color: #e94560; }
+        .layer-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .layer-tian .layer-title { color: #ffd700; }
+        .layer-di .layer-title { color: #17a2b8; }
+        .layer-ren .layer-title { color: #e94560; }
+        .book-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .book-item {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid #ffd700;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .book-title {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .book-meta {
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+        .search-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #e94560;
+            border-radius: 25px;
+            padding: 15px 25px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+        }
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: #eaeaea;
+            flex: 1;
+            font-size: 1em;
+            outline: none;
+        }
+        .search-box input::placeholder {
+            color: #a0a0a0;
+        }
+        .result-item {
+            background: rgba(233, 69, 96, 0.1);
+            border-left: 4px solid #e94560;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .result-score {
+            color: #e94560;
+            font-weight: bold;
+        }
+        .result-source {
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+        .fusion-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+        .fusion-step {
+            text-align: center;
+            flex: 1;
+        }
+        .fusion-arrow {
+            color: #e94560;
+            font-size: 1.5em;
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #a0a0a0;
+            border-top: 1px solid #30363d;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>知识库系统</h1>
+            <p class="subtitle">三层架构知识管理 - 天层·地层·人层</p>
+        </header>
+
+        <nav>
+            <a href="index.html">首页</a>
+            <a href="knowledge-base.html" class="active">知识库</a>
+            <a href="agent-core.html">Agent核心</a>
+            <a href="architecture.html">系统架构</a>
+            <a href="badcase-lab.html">Bad Case实验室</a>
+        </nav>
+
+        <div class="section">
+            <h2>三层架构总览</h2>
+            <div class="layer-grid">
+                <div class="layer-card layer-tian">
+                    <div class="layer-title">天层 - 经典引用</div>
+                    <p>命理典籍、权威古籍</p>
+                    <p style="color: #a0a0a0; margin-top: 10px;">来源: 三命通会、紫微斗数全书</p>
+                    <p style="color: #a0a0a0;">更新: 极少(年级别)</p>
+                </div>
+                <div class="layer-card layer-di">
+                    <div class="layer-title">地层 - 结构化知识</div>
+                    <p>知识图谱、规则引擎</p>
+                    <p style="color: #a0a0a0; margin-top: 10px;">来源: 规则计算、实体关系</p>
+                    <p style="color: #a0a0a0;">更新: 定期(月级别)</p>
+                </div>
+                <div class="layer-card layer-ren">
+                    <div class="layer-title">人层 - 向量记忆</div>
+                    <p>个性化案例、对话记录</p>
+                    <p style="color: #a0a0a0; margin-top: 10px;">来源: 用户对话、专家反馈</p>
+                    <p style="color: #a0a0a0;">更新: 实时</p>
+                </div>
+            </div>
+
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|                        知识融合层                                 |
+|  ┌──────────────────────────────────────────────────────────┐   |
+|  │  融合权重: 人层(50%) + 地层(30%) + 天层(20%)              │   |
+|  │  冲突解决: 天层权威优先                                   │   |
+|  └──────────────────────────────────────────────────────────┘   |
++------------------------------------------------------------------+
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>天层经典库</h2>
+            <div class="book-list">
+                <div class="book-item">
+                    <div class="book-title">三命通会</div>
+                    <div class="book-meta">作者: 万民英 | 朝代: 明 | 类型: 八字命理</div>
+                    <div class="book-meta">章节: 12卷 | 状态: 已数字化</div>
+                </div>
+                <div class="book-item">
+                    <div class="book-title">紫微斗数全书</div>
+                    <div class="book-meta">作者: 陈抟 | 朝代: 宋 | 类型: 紫微斗数</div>
+                    <div class="book-meta">章节: 5卷 | 状态: 已数字化</div>
+                </div>
+                <div class="book-item">
+                    <div class="book-title">星学大成</div>
+                    <div class="book-meta">作者: 万民英 | 朝代: 明 | 类型: 星命学</div>
+                    <div class="book-meta">章节: 10卷 | 状态: 数字化中</div>
+                </div>
+                <div class="book-item">
+                    <div class="book-title">滴天髓</div>
+                    <div class="book-meta">作者: 京图 | 朝代: 宋 | 类型: 八字命理</div>
+                    <div class="book-meta">章节: 4卷 | 状态: 已数字化</div>
+                </div>
+            </div>
+
+            <h3>典籍详情示例</h3>
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|  三命通会 - 卷一                  [目录] [搜索] [笔记] [分享]   |
++------------------------------------------------------------------+
+|                                                                  |
+|  目录导航:                                                       |
+|  ┌──────────────┐                                               |
+|  │ 卷一          │                                               |
+|  │ ├─ 论天干    │                                               |
+|  │ │  ├─ 甲木   │                                               |
+|  │ │  ├─ 乙木   │                                               |
+|  │ │  └─ ...    │                                               |
+|  │ ├─ 论地支    │                                               |
+|  │ └─ 论五行    │                                               |
+|  └──────────────┘                                               |
+|                                                                  |
+|  +----------------------------------------------------------+   |
+|  |  论甲木                                                    |   |
+|  |                                                            |   |
+|  |  【原文】                                                  |   |
+|  |  甲木参天，脱胎要火。春不容金，秋不容土...                  |   |
+|  |                                                            |   |
+|  |  【注释】                                                  |   |
+|  |  甲木为阳木，象征参天大树。其生长需要火的温暖...            |   |
+|  |                                                            |   |
+|  |  【现代解读】                                              |   |
+|  |  甲木日主的人，性格刚直，有领导才能。春季出生的甲木...      |   |
+|  |                                                            |   |
+|  |  【应用示例】                                              |   |
+|  |  例: 甲子年丙寅月...                                       |   |
+|  +----------------------------------------------------------+   |
+|                                                                  |
++------------------------------------------------------------------+
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>地层知识图谱</h2>
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|  地层知识图谱 - 实体关系网络                                      |
++------------------------------------------------------------------+
+|                                                                  |
+|  实体类型筛选:                                                   |
+|  [✓] 天干  [✓] 地支  [✓] 十神  [ ] 宫位  [ ] 星曜              |
+|                                                                  |
+|  关系类型筛选:                                                   |
+|  [✓] 五行生克  [✓] 地支合冲  [ ] 十神关系  [ ] 星曜会照        |
+|                                                                  |
+|  +----------------------------------------------------------+   |
+|  |                                                          |   |
+|  |                    [甲] 阳木                             |   |
+|  |                   /   |   \                              |   |
+|  |              生  /    |    \  克                         |   |
+|  |                 /     |     \                            |   |
+|  |              [丙]    [戊]    [庚]                        |   |
+|  |              阳火    阳土    阳金                        |   |
+|  |                |       |       |                         |   |
+|  |              生|       |       |克                       |   |
+|  |                |       |       |                         |   |
+|  |              [丁]    [己]    [辛]                        |   |
+|  |              阴火    阴土    阴金                        |   |
+|  |                   \   |   /                              |   |
+|  |                    \  |  /                               |   |
+|  |                    [乙] 阴木                             |   |
+|  |                                                          |   |
+|  +----------------------------------------------------------+   |
+|                                                                  |
+|  选中实体: [甲] 阳木                                             |
+|  属性: 五行-木 | 阴阳-阳 | 方位-东 | 季节-春                    |
+|  关系: 生丙丁火 | 克戊己土 | 被庚辛金克                         |
+|                                                                  |
++------------------------------------------------------------------+
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>人层向量检索</h2>
+            <div class="search-box">
+                <input type="text" placeholder="请输入查询内容... 例如: 他对事业的看法">
+            </div>
+
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|  人层向量记忆库 - 语义检索                                        |
++------------------------------------------------------------------+
+|                                                                  |
+|  用户画像: [张三的父亲 ▼]                                        |
+|                                                                  |
+|  检索模式: [语义检索 ▼] [混合检索 ▼]                             |
+|                                                                  |
+|  检索参数:                                                       |
+|  返回数量: [10 ▼]  相似度阈值: [0.7 ▼]  时间范围: [全部 ▼]      |
+|                                                                  |
+|  +----------------------------------------------------------+   |
+|  |  检索结果                                                 |   |
+|  +----------------------------------------------------------+   |
+|  |                                                          |   |
+|  |  #1 相似度: 0.92                                         |   |
+|  |  内容: "我觉得男人应该以事业为重，但也不能忽视家庭..."     |   |
+|  |  来源: 2024-03-15 微信聊天记录                           |   |
+|  |  重要度: ★★★★☆  访问次数: 5                             |   |
+|  |                                                          |   |
+|  |  #2 相似度: 0.87                                         |   |
+|  |  内容: "工作是为了更好的生活，不要为了工作牺牲健康..."     |   |
+|  |  来源: 2024-02-20 语音通话记录                           |   |
+|  |  重要度: ★★★★★  访问次数: 12                            |   |
+|  |                                                          |   |
+|  |  #3 相似度: 0.81                                         |   |
+|  |  内容: "年轻时多拼一拼，老了才能享清福..."                 |   |
+|  |  来源: 2023-12-10 聊天记录                               |   |
+|  |  重要度: ★★★☆☆  访问次数: 3                             |   |
+|  |                                                          |   |
+|  +----------------------------------------------------------+   |
+|                                                                  |
+|  检索耗时: 45ms | 命中: 3条 | 总量: 1,247条                     |
+|                                                                  |
++------------------------------------------------------------------+
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>知识融合流程</h2>
+            <div class="fusion-flow">
+                <div class="fusion-step">
+                    <div style="font-size: 2em;">🔍</div>
+                    <div>并行检索</div>
+                </div>
+                <div class="fusion-arrow">→</div>
+                <div class="fusion-step">
+                    <div style="font-size: 2em;">📊</div>
+                    <div>结果标准化</div>
+                </div>
+                <div class="fusion-arrow">→</div>
+                <div class="fusion-step">
+                    <div style="font-size: 2em;">⚖️</div>
+                    <div>加权融合</div>
+                </div>
+                <div class="fusion-arrow">→</div>
+                <div class="fusion-step">
+                    <div style="font-size: 2em;">✓</div>
+                    <div>冲突解决</div>
+                </div>
+                <div class="fusion-arrow">→</div>
+                <div class="fusion-step">
+                    <div style="font-size: 2em;">📤</div>
+                    <div>最终输出</div>
+                </div>
+            </div>
+
+            <div class="ascii-box">
++------------------------------------------------------------------+
+|  知识融合过程监控                                                 |
++------------------------------------------------------------------+
+|                                                                  |
+|  当前查询: "甲木日主喜用神"                                       |
+|  场景类型: [个性化场景]                                          |
+|  融合权重: 人层(50%) 地层(30%) 天层(20%)                         |
+|                                                                  |
+|  Step 1: 并行检索                                                |
+|  [人层检索] ==========> [3条结果] 耗时: 23ms                     |
+|  [地层检索] ==========> [2条结果] 耗时: 15ms                     |
+|  [天层检索] ==========> [1条结果] 耗时: 8ms                      |
+|                                                                  |
+|  Step 2: 加权融合                                                |
+|  结果1: 人层(1.0×0.5) + 地层(0×0.3) + 天层(0×0.2) = 0.50        |
+|  结果2: 人层(0.76×0.5) + 地层(1.0×0.3) + 天层(0×0.2) = 0.68    |
+|  结果3: 人层(0.65×0.5) + 地层(0.85×0.3) + 天层(1.0×0.2) = 0.68 |
+|                                                                  |
+|  Step 3: 冲突检测 [✓] 无冲突                                     |
+|                                                                  |
+|  总耗时: 52ms | 融合成功率: 100%                                 |
++------------------------------------------------------------------+
+            </div>
+        </div>
+
+        <footer>
+            <p>灵魂复刻AI陪伴智能体 - 知识库系统</p>
+            <p>汇聚天地人三才智慧</p>
+        </footer>
+    </div>
+</body>
+</html>

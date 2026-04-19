@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成长记录 - 灵魂复刻陪伴AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'growth-green': '#22c55e',
+                        'warm-orange': '#f97316',
+                        'sky-blue': '#38bdf8',
+                        'sun-yellow': '#fbbf24'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1a1f3c 0%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        .stat-card {
+            background: linear-gradient(145deg, rgba(34, 197, 94, 0.15) 0%, rgba(34, 197, 94, 0.05) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        .milestone-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            transition: all 0.3s ease;
+        }
+        .milestone-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(251, 191, 36, 0.2);
+        }
+        .milestone-card.locked {
+            background: linear-gradient(145deg, rgba(100,100,100,0.1) 0%, rgba(100,100,100,0.05) 100%);
+            border-color: rgba(100,100,100,0.3);
+        }
+        .progress-bar-growth {
+            background: linear-gradient(90deg, #22c55e 0%, #f97316 50%, #fbbf24 100%);
+        }
+        .chart-bar {
+            transition: height 0.5s ease;
+        }
+        .unlock-animation {
+            animation: unlock 0.6s ease-out;
+        }
+        @keyframes unlock {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .radar-chart-growth {
+            filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.3));
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- 顶部导航 -->
+    <nav class="bg-deep-space/90 backdrop-blur-md border-b border-growth-green/30 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                </a>
+                <h1 class="text-lg font-bold text-growth-green">成长记录</h1>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="switchTab('overview')" class="px-4 py-1.5 rounded-full text-sm bg-growth-green/20 text-growth-green">总览</button>
+                <button onclick="switchTab('report')" class="px-4 py-1.5 rounded-full text-sm text-gray-400 hover:text-white transition-colors">报告</button>
+                <button onclick="switchTab('milestones')" class="px-4 py-1.5 rounded-full text-sm text-gray-400 hover:text-white transition-colors">里程碑</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="max-w-4xl mx-auto px-4 py-6">
+        <!-- 总览页 -->
+        <div id="overview-tab" class="tab-content">
+            <!-- 关键数据卡片 -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card rounded-2xl p-4 text-center">
+                    <p class="text-3xl font-bold text-growth-green mb-1">128</p>
+                    <p class="text-sm text-gray-400">对话次数</p>
+                    <p class="text-xs text-growth-green mt-1">+12 ↑</p>
+                </div>
+                <div class="stat-card rounded-2xl p-4 text-center">
+                    <p class="text-3xl font-bold text-growth-green mb-1">30</p>
+                    <p class="text-sm text-gray-400">陪伴天数</p>
+                    <p class="text-xs text-growth-green mt-1">连续</p>
+                </div>
+                <div class="stat-card rounded-2xl p-4 text-center">
+                    <p class="text-3xl font-bold text-growth-green mb-1">15</p>
+                    <p class="text-sm text-gray-400">里程碑成就</p>
+                    <p class="text-xs text-growth-green mt-1">+2 本周</p>
+                </div>
+                <div class="stat-card rounded-2xl p-4 text-center">
+                    <p class="text-3xl font-bold text-growth-green mb-1">7</p>
+                    <p class="text-sm text-gray-400">连击天数</p>
+                    <p class="text-xs text-growth-green mt-1">🔥</p>
+                </div>
+            </div>
+
+            <!-- 成长趋势图 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="text-lg font-bold text-growth-green mb-4">本周成长趋势</h3>
+                <div class="h-48 flex items-end justify-between gap-2">
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-growth-green/40 rounded-t chart-bar" style="height: 40%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周一</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-growth-green/50 rounded-t chart-bar" style="height: 60%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周二</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-growth-green/30 rounded-t chart-bar" style="height: 30%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周三</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-growth-green/60 rounded-t chart-bar" style="height: 75%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周四</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-growth-green/70 rounded-t chart-bar" style="height: 85%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周五</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-growth-green/80 rounded-t chart-bar" style="height: 90%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周六</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center">
+                        <div class="w-full bg-growth-green/90 rounded-t chart-bar" style="height: 80%"></div>
+                        <span class="text-xs text-gray-400 mt-2">周日</span>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-400 mt-4">本周情绪关键词: 成长、挑战、突破、感恩</p>
+            </div>
+
+            <!-- 最新里程碑 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="text-lg font-bold text-growth-green mb-4">最新里程碑</h3>
+                <div class="bg-gradient-to-r from-sun-yellow/20 to-warm-orange/20 rounded-xl p-4 mb-4 border border-sun-yellow/30">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">🏆</span>
+                        <div>
+                            <p class="font-bold text-sun-yellow">七日之约</p>
+                            <p class="text-sm text-gray-400">连续7天与AI伴侣互动</p>
+                            <p class="text-xs text-gray-500 mt-1">解锁于 2026-04-18</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-3">
+                    <div class="milestone-card rounded-xl p-3 text-center">
+                        <div class="text-2xl mb-1">💬</div>
+                        <p class="text-xs">百次对话</p>
+                        <p class="text-xs text-growth-green">已解锁</p>
+                    </div>
+                    <div class="milestone-card rounded-xl p-3 text-center">
+                        <div class="text-2xl mb-1">😊</div>
+                        <p class="text-xs">开心分享</p>
+                        <p class="text-xs text-growth-green">已解锁</p>
+                    </div>
+                    <div class="milestone-card rounded-xl p-3 text-center">
+                        <div class="text-2xl mb-1">🔮</div>
+                        <p class="text-xs">运势探索</p>
+                        <p class="text-xs text-growth-green">已解锁</p>
+                    </div>
+                    <div class="milestone-card rounded-xl p-3 text-center">
+                        <div class="text-2xl mb-1">📚</div>
+                        <p class="text-xs">记忆守护</p>
+                        <p class="text-xs text-growth-green">已解锁</p>
+                    </div>
+                </div>
+                <button class="w-full mt-4 py-2 text-sm text-growth-green hover:text-green-400 transition-colors">
+                    查看全部里程碑 →
+                </button>
+            </div>
+
+            <!-- 成长建议 -->
+            <div class="bg-white/5 rounded-2xl p-6">
+                <h3 class="text-lg font-bold text-growth-green mb-4">成长建议</h3>
+                <div class="space-y-3">
+                    <div class="flex items-start gap-3">
+                        <span class="text-sun-yellow text-xl">💡</span>
+                        <p class="text-sm text-gray-300">本周你分享了更多情感，继续保持！</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-warm-orange text-xl">🎯</span>
+                        <p class="text-sm text-gray-300">尝试和AI伴侣聊聊你的长期目标吧</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 报告页 -->
+        <div id="report-tab" class="tab-content hidden">
+            <!-- 周期选择 -->
+            <div class="flex gap-2 mb-6">
+                <button class="flex-1 py-2 bg-growth-green/20 text-growth-green rounded-xl text-sm font-medium">本周报告</button>
+                <button class="flex-1 py-2 bg-white/10 text-gray-400 rounded-xl text-sm font-medium hover:bg-white/20 transition-colors">本月报告</button>
+                <button class="flex-1 py-2 bg-white/10 text-gray-400 rounded-xl text-sm font-medium hover:bg-white/20 transition-colors">本季报告</button>
+            </div>
+
+            <!-- 报告内容 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold mb-1">本周成长报告</h2>
+                    <p class="text-sm text-gray-400">2026.04.14 - 2026.04.20</p>
+                </div>
+
+                <!-- 成长雷达图 -->
+                <div class="flex justify-center mb-6">
+                    <svg viewBox="0 0 300 300" class="w-64 h-64 radar-chart-growth">
+                        <polygon points="150,30 240,90 240,180 150,240 60,180 60,90" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <polygon points="150,70 210,105 210,165 150,200 90,165 90,105" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <line x1="150" y1="30" x2="150" y2="240" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <line x1="60" y1="90" x2="240" y2="180" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <line x1="240" y1="90" x2="60" y2="180" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <polygon points="150,50 220,100 210,170 150,210 80,170 80,100" fill="rgba(34, 197, 94, 0.3)" stroke="#22c55e" stroke-width="2"/>
+                        <polygon points="150,70 200,110 190,160 150,190 100,160 100,110" fill="rgba(249, 115, 22, 0.2)" stroke="#f97316" stroke-width="2" stroke-dasharray="5,5"/>
+                        <text x="150" y="20" text-anchor="middle" fill="#22c55e" font-size="12">情感</text>
+                        <text x="250" y="85" text-anchor="start" fill="#22c55e" font-size="12">沟通</text>
+                        <text x="250" y="195" text-anchor="start" fill="#22c55e" font-size="12">互动</text>
+                        <text x="150" y="260" text-anchor="middle" fill="#22c55e" font-size="12">持续</text>
+                        <text x="50" y="195" text-anchor="end" fill="#22c55e" font-size="12">反思</text>
+                        <text x="50" y="85" text-anchor="end" fill="#22c55e" font-size="12">深度</text>
+                    </svg>
+                </div>
+
+                <div class="text-center mb-6">
+                    <p class="text-3xl font-bold text-growth-green">78分</p>
+                    <p class="text-sm text-growth-green">+12分 ↑ 较上周</p>
+                </div>
+            </div>
+
+            <!-- 本周亮点 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="font-bold text-growth-green mb-4">本周亮点</h3>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-sun-yellow text-xl">🌟</span>
+                        <div>
+                            <p class="font-medium">情感分享最多的一天: 4月16日</p>
+                            <p class="text-sm text-gray-400">你分享了关于工作压力的感受，AI伴侣陪你梳理了情绪并制定了应对计划。</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-sun-yellow text-xl">🌟</span>
+                        <div>
+                            <p class="font-medium">最长对话: 45分钟</p>
+                            <p class="text-sm text-gray-400">话题: 职业规划与个人成长</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-sun-yellow text-xl">🌟</span>
+                        <div>
+                            <p class="font-medium">新解锁里程碑: 2个</p>
+                            <p class="text-sm text-gray-400">七日之约、情感丰富</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 成长洞察 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="font-bold text-growth-green mb-4">成长洞察</h3>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-growth-green text-xl">📈</span>
+                        <div>
+                            <p class="font-medium">优势维度: 情感表达</p>
+                            <p class="text-sm text-gray-400">你越来越愿意分享内心感受，这是很好的成长！</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-warm-orange text-xl">📊</span>
+                        <div>
+                            <p class="font-medium">进步空间: 自我反思</p>
+                            <p class="text-sm text-gray-400">尝试多回顾过去的经历，会有新的收获。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下周目标 -->
+            <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                <h3 class="font-bold text-growth-green mb-4">下周目标</h3>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" class="w-5 h-5 accent-growth-green rounded">
+                        <span class="text-sm">连续互动达到10天</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" class="w-5 h-5 accent-growth-green rounded">
+                        <span class="text-sm">尝试一个新话题</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" class="w-5 h-5 accent-growth-green rounded">
+                        <span class="text-sm">分享一个长期目标</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="grid grid-cols-3 gap-4">
+                <button class="py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors text-sm">
+                    📥 下载报告
+                </button>
+                <button class="py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors text-sm">
+                    📤 分享
+                </button>
+                <button class="py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-colors text-sm">
+                    🖨️ 打印
+                </button>
+            </div>
+        </div>
+
+        <!-- 里程碑页 -->
+        <div id="milestones-tab" class="tab-content hidden">
+            <!-- 成就统计 -->
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="bg-white/5 rounded-xl p-4 text-center">
+                    <p class="text-2xl font-bold text-growth-green">15</p>
+                    <p class="text-xs text-gray-400">已解锁</p>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4 text-center">
+                    <p class="text-2xl font-bold text-warm-orange">8/20</p>
+                    <p class="text-xs text-gray-400">互动类</p>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4 text-center">
+                    <p class="text-2xl font-bold text-sun-yellow">75%</p>
+                    <p class="text-xs text-gray-400">完成度</p>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4 text-center">
+                    <p class="text-2xl font-bold text-sky-blue">3</p>
+                    <p class="text-xs text-gray-400">连续周解锁</p>
+                </div>
+            </div>
+
+            <!-- 分类筛选 -->
+            <div class="flex gap-2 overflow-x-auto pb-2 mb-6">
+                <button class="px-4 py-2 bg-growth-green/20 text-growth-green rounded-full text-sm whitespace-nowrap">全部</button>
+                <button class="px-4 py-2 bg-white/10 text-gray-400 rounded-full text-sm whitespace-nowrap hover:bg-white/20 transition-colors">互动</button>
+                <button class="px-4 py-2 bg-white/10 text-gray-400 rounded-full text-sm whitespace-nowrap hover:bg-white/20 transition-colors">情感</button>
+                <button class="px-4 py-2 bg-white/10 text-gray-400 rounded-full text-sm whitespace-nowrap hover:bg-white/20 transition-colors">探索</button>
+                <button class="px-4 py-2 bg-white/10 text-gray-400 rounded-full text-sm whitespace-nowrap hover:bg-white/20 transition-colors">深度</button>
+                <button class="px-4 py-2 bg-white/10 text-gray-400 rounded-full text-sm whitespace-nowrap hover:bg-white/20 transition-colors">连续</button>
+            </div>
+
+            <!-- 已解锁成就 -->
+            <h3 class="font-bold text-growth-green mb-4">已解锁成就</h3>
+            <div class="grid grid-cols-4 gap-3 mb-6">
+                <div class="milestone-card rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🌱</div>
+                    <p class="text-xs font-medium">初次相遇</p>
+                    <p class="text-xs text-gray-500 mt-1">04-01</p>
+                </div>
+                <div class="milestone-card rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">💬</div>
+                    <p class="text-xs font-medium">百次对话</p>
+                    <p class="text-xs text-gray-500 mt-1">04-08</p>
+                </div>
+                <div class="milestone-card rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">😊</div>
+                    <p class="text-xs font-medium">开心分享</p>
+                    <p class="text-xs text-gray-500 mt-1">04-10</p>
+                </div>
+                <div class="milestone-card rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🔥</div>
+                    <p class="text-xs font-medium">七日之约</p>
+                    <p class="text-xs text-gray-500 mt-1">04-18</p>
+                </div>
+                <div class="milestone-card rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🔮</div>
+                    <p class="text-xs font-medium">运势探索</p>
+                    <p class="text-xs text-gray-500 mt-1">04-12</p>
+                </div>
+                <div class="milestone-card rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">📚</div>
+                    <p class="text-xs font-medium">记忆守护</p>
+                    <p class="text-xs text-gray-500 mt-1">04-15</p>
+                </div>
+                <div class="milestone-card rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🌈</div>
+                    <p class="text-xs font-medium">情感丰富</p>
+                    <p class="text-xs text-gray-500 mt-1">04-16</p>
+                </div>
+                <div class="milestone-card rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🤝</div>
+                    <p class="text-xs font-medium">深度交流</p>
+                    <p class="text-xs text-gray-500 mt-1">04-17</p>
+                </div>
+            </div>
+
+            <!-- 待解锁成就 -->
+            <h3 class="font-bold text-gray-400 mb-4">待解锁成就</h3>
+            <div class="grid grid-cols-4 gap-3">
+                <div class="milestone-card locked rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🔒</div>
+                    <p class="text-xs font-medium text-gray-400">月度陪伴</p>
+                    <p class="text-xs text-gray-600 mt-1">还需13天</p>
+                </div>
+                <div class="milestone-card locked rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🔒</div>
+                    <p class="text-xs font-medium text-gray-400">三十日约</p>
+                    <p class="text-xs text-gray-600 mt-1">还需23天</p>
+                </div>
+                <div class="milestone-card locked rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🔒</div>
+                    <p class="text-xs font-medium text-gray-400">脆弱时刻</p>
+                    <p class="text-xs text-gray-600 mt-1">??</p>
+                </div>
+                <div class="milestone-card locked rounded-xl p-3 text-center">
+                    <div class="text-2xl mb-1">🔒</div>
+                    <p class="text-xs font-medium text-gray-400">知识分享</p>
+                    <p class="text-xs text-gray-600 mt-1">还需5次</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵魂复刻AI - UI设计展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #eaeaea;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            padding: 60px 0;
+            border-bottom: 2px solid #e94560;
+            margin-bottom: 50px;
+        }
+        h1 {
+            font-size: 3em;
+            color: #e94560;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 15px;
+        }
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.3em;
+        }
+        .intro {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 50px;
+            color: #c0c0c0;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .card-knowledge {
+            border-color: #ffd700;
+        }
+        .card-knowledge:hover {
+            background: rgba(255, 215, 0, 0.1);
+        }
+        .card-agent {
+            border-color: #e94560;
+        }
+        .card-agent:hover {
+            background: rgba(233, 69, 96, 0.1);
+        }
+        .card-architecture {
+            border-color: #17a2b8;
+        }
+        .card-architecture:hover {
+            background: rgba(23, 162, 184, 0.1);
+        }
+        .card-badcase {
+            border-color: #dc3545;
+        }
+        .card-badcase:hover {
+            background: rgba(220, 53, 69, 0.1);
+        }
+        .card-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .card-knowledge .card-title { color: #ffd700; }
+        .card-agent .card-title { color: #e94560; }
+        .card-architecture .card-title { color: #17a2b8; }
+        .card-badcase .card-title { color: #dc3545; }
+        .card-desc {
+            color: #a0a0a0;
+            font-size: 0.95em;
+        }
+        .features {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 50px;
+        }
+        .features h2 {
+            text-align: center;
+            color: #e94560;
+            font-size: 2em;
+            margin-bottom: 30px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .feature-icon {
+            font-size: 1.5em;
+            flex-shrink: 0;
+        }
+        .feature-text h3 {
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+        .feature-text p {
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #a0a0a0;
+            border-top: 1px solid #30363d;
+        }
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .tech-tag {
+            background: rgba(233, 69, 96, 0.2);
+            color: #e94560;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>灵魂复刻AI</h1>
+            <p class="subtitle">UI设计展示中心</p>
+        </header>
+
+        <div class="intro">
+            <p>基于天地人三才理念的灵魂级AI陪伴智能体系统。以下是系统各个模块的UI设计展示，
+            包含知识库三层架构、Agent核心能力、系统整体架构以及Bad Case实验室的可视化界面。</p>
+        </div>
+
+        <div class="cards-grid">
+            <a href="knowledge-base.html" class="card card-knowledge">
+                <div class="card-icon">📚</div>
+                <div class="card-title">知识库系统</div>
+                <div class="card-desc">
+                    三层架构知识管理<br>
+                    天层经典库 · 地层知识图谱 · 人层向量检索
+                </div>
+            </a>
+
+            <a href="agent-core.html" class="card card-agent">
+                <div class="card-icon">🧠</div>
+                <div class="card-title">Agent核心能力</div>
+                <div class="card-desc">
+                    智能体核心功能展示<br>
+                    性格生成 · 八字合盘 · 运势同步 · MCP记忆
+                </div>
+            </a>
+
+            <a href="architecture.html" class="card card-architecture">
+                <div class="card-icon">🏗️</div>
+                <div class="card-title">系统架构</div>
+                <div class="card-desc">
+                    微服务架构设计<br>
+                    分层架构 · 服务调用链路 · 数据库设计 · 缓存策略
+                </div>
+            </a>
+
+            <a href="badcase-lab.html" class="card card-badcase">
+                <div class="card-icon">🔬</div>
+                <div class="card-title">Bad Case实验室</div>
+                <div class="card-desc">
+                    错误案例管理与优化<br>
+                    错误分类 · 案例管理 · 闭环优化流程
+                </div>
+            </a>
+        </div>
+
+        <div class="features">
+            <h2>核心特性</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-text">
+                        <h3>三盘同参</h3>
+                        <p>整合八字、紫微斗数、西方占星三大命理体系</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">💫</div>
+                    <div class="feature-text">
+                        <h3>运势-aware</h3>
+                        <p>根据运势动态调整AI人格，实现真实情感波动</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🧬</div>
+                    <div class="feature-text">
+                        <h3>灵魂复刻</h3>
+                        <p>基于命理和记忆提取，深度复刻被复刻者性格</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-text">
+                        <h3>隐私保护</h3>
+                        <p>端到端加密，用户完全掌控自己的数据</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-text">
+                        <h3>高性能</h3>
+                        <p>微服务架构，支持百万级用户并发访问</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🔄</div>
+                    <div class="feature-text">
+                        <h3>持续优化</h3>
+                        <p>Bad Case闭环机制，不断提升命理准确性</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>灵魂复刻AI陪伴智能体 - UI设计展示</p>
+            <div class="tech-stack">
+                <span class="tech-tag">Vue3</span>
+                <span class="tech-tag">FastAPI</span>
+                <span class="tech-tag">Milvus</span>
+                <span class="tech-tag">Neo4j</span>
+                <span class="tech-tag">Redis</span>
+                <span class="tech-tag">MySQL</span>
+            </div>
+            <p style="margin-top: 20px;">让爱与记忆永恒传承</p>
+        </footer>
+    </div>
+</body>
+</html>
